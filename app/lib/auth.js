@@ -1,13 +1,26 @@
 import { betterAuth } from "better-auth";
 import { MongoClient } from "mongodb";
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
+import { jwt } from "better-auth/plugins";
 
-const client = new MongoClient("mongodb://localhost:27017/database");
-const db = client.db();
+const uri = process.env.MONGODB_URI;
+
+if (!uri) {
+  throw new Error("Missing MONGO_URI environment variable");
+}
+
+const client = new MongoClient(uri, {
+  maxPoolSize: 10,
+});
+
+const clientPromise = client.connect();
+
+const db = 
+(await clientPromise).db();
 
 export const auth = betterAuth({
   database: mongodbAdapter(db, {
-    client,
+    client: client,
   }),
 
    secret: process.env.BETTER_AUTH_SECRET,
@@ -21,4 +34,13 @@ export const auth = betterAuth({
             clientSecret: process.env.GITHUB_CLIENT_SECRET
         }, 
     },
+    session: {
+    cookieCache: {
+      enabled: true,
+      maxAge: 7 * 24 * 60 * 60,
+    },
+  },
+  plugins: [
+    jwt(), 
+  ],
 });
