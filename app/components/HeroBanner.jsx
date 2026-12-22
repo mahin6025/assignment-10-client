@@ -5,7 +5,7 @@ export default function HeroBanner() {
   return (
     <section className="w-full bg-white py-4 sm:py-6">
       {/* Central Container: 4-finger Left & Right Gap */}
-      <div className="mx-auto w-full max-w-[1760px] px-4 sm:px-6 lg:px-8">
+     <div className="mx-auto w-full max-w-[1580px] px-4 sm:px-6 lg:px-8">
         <div className="relative flex min-h-[380px] w-full items-center overflow-hidden rounded-2xl bg-[#f1f7f0] sm:min-h-[430px] sm:rounded-3xl lg:min-h-[480px]">
           {/* Background Image from public/banner.png */}
           <Image

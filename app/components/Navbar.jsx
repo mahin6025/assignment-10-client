@@ -32,7 +32,7 @@ export default function Navbar() {
   return (
     <header className="sticky top-0 z-50 w-full bg-white/90 py-3 backdrop-blur-md">
       {/* Central Container: 4-finger Left & Right Gap */}
-      <div className="mx-auto w-full max-w-[1760px] px-4 sm:px-6 lg:px-8">
+    <div className="mx-auto w-full max-w-[1580px] px-4 sm:px-6 lg:px-8">
         <div className="flex h-16 items-center justify-between rounded-2xl border border-slate-200 bg-white px-4 shadow-[0_2px_12px_rgba(15,23,42,0.05)] sm:px-6 lg:h-[72px]">
           
           {/* 1. Left Side: Logo + Divider */}

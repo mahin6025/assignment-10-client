@@ -14,7 +14,7 @@ export default function Footer() {
   return (
     <footer className="w-full bg-white py-6 sm:py-8">
       {/* Central Container: Same 4-finger Left & Right Gap */}
-      <div className="mx-auto w-full max-w-[1760px] px-4 sm:px-6 lg:px-8">
+     <div className="mx-auto w-full max-w-[1580px] px-4 sm:px-6 lg:px-8">
         <div className="rounded-2xl border border-slate-200 bg-white px-6 py-8 shadow-[0_2px_12px_rgba(15,23,42,0.04)] sm:px-8 lg:px-10 lg:py-9">
           
           {/* Main Footer Row */}
