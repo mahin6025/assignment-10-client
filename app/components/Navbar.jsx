@@ -31,13 +31,12 @@ export default function Navbar() {
 
   return (
     <header className="sticky top-0 z-50 w-full bg-white/90 py-3 backdrop-blur-md">
-      {/* Central Container: AWS-style Left & Right Gap */}
-      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+      {/* Central Container: 4-finger Left & Right Gap */}
+      <div className="mx-auto w-full max-w-[1760px] px-4 sm:px-6 lg:px-8">
         <div className="flex h-16 items-center justify-between rounded-2xl border border-slate-200 bg-white px-4 shadow-[0_2px_12px_rgba(15,23,42,0.05)] sm:px-6 lg:h-[72px]">
           
-          {/* Left Side: Logo + Divider + Desktop Menu */}
-          <div className="flex items-center gap-6 lg:gap-10">
-            {/* Logo */}
+          {/* 1. Left Side: Logo + Divider */}
+          <div className="flex shrink-0 items-center gap-5">
             <Link href="/" className="flex shrink-0 items-center gap-2.5">
               <Image
                 src="/logo.png"
@@ -53,122 +52,121 @@ export default function Navbar() {
               </span>
             </Link>
 
-            {/* Vertical Divider (Desktop only) */}
             <span className="hidden h-7 w-px bg-slate-200 lg:block" />
-
-            {/* Desktop Navigation */}
-            <nav className="hidden items-center gap-7 lg:flex xl:gap-9">
-              {/* Home */}
-              <Link
-                href="/"
-                className={`relative py-1 text-[15px] font-semibold transition-colors ${
-                  isActive("/")
-                    ? "text-[#157a47]"
-                    : "text-slate-800 hover:text-[#157a47]"
-                }`}
-              >
-                Home
-                {isActive("/") && (
-                  <span className="absolute -bottom-1.5 left-0 h-[2.5px] w-full rounded-full bg-[#157a47]" />
-                )}
-              </Link>
-
-              {/* Product Listing */}
-              <Link
-                href="/products"
-                className={`relative py-1 text-[15px] font-semibold transition-colors ${
-                  isActive("/products")
-                    ? "text-[#157a47]"
-                    : "text-slate-800 hover:text-[#157a47]"
-                }`}
-              >
-                Product Listing
-                {isActive("/products") && (
-                  <span className="absolute -bottom-1.5 left-0 h-[2.5px] w-full rounded-full bg-[#157a47]" />
-                )}
-              </Link>
-
-              {/* Categories Dropdown */}
-              <div
-                className="relative"
-                onMouseEnter={() => setCategoryOpen(true)}
-                onMouseLeave={() => setCategoryOpen(false)}
-              >
-                <button
-                  type="button"
-                  onClick={() => setCategoryOpen((prev) => !prev)}
-                  className="flex items-center gap-1.5 py-1 text-[15px] font-semibold text-slate-800 transition-colors hover:text-[#157a47]"
-                >
-                  Categories
-                  <svg
-                    className={`h-4 w-4 transition-transform duration-200 ${
-                      categoryOpen ? "rotate-180" : ""
-                    }`}
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                    strokeWidth={2.2}
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      d="M19 9l-7 7-7-7"
-                    />
-                  </svg>
-                </button>
-
-                {categoryOpen && (
-                  <div className="absolute left-0 top-full z-50 pt-3">
-                    <div className="w-52 rounded-xl border border-slate-200 bg-white py-2 shadow-lg">
-                      {categories.map((cat) => (
-                        <Link
-                          key={cat.name}
-                          href={cat.href}
-                          onClick={() => setCategoryOpen(false)}
-                          className="block px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 hover:text-[#157a47]"
-                        >
-                          {cat.name}
-                        </Link>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              {/* About us */}
-              <Link
-                href="/about"
-                className={`relative py-1 text-[15px] font-semibold transition-colors ${
-                  isActive("/about")
-                    ? "text-[#157a47]"
-                    : "text-slate-800 hover:text-[#157a47]"
-                }`}
-              >
-                About us
-                {isActive("/about") && (
-                  <span className="absolute -bottom-1.5 left-0 h-[2.5px] w-full rounded-full bg-[#157a47]" />
-                )}
-              </Link>
-
-              {/* Contact */}
-              <Link
-                href="/contact"
-                className={`relative py-1 text-[15px] font-semibold transition-colors ${
-                  isActive("/contact")
-                    ? "text-[#157a47]"
-                    : "text-slate-800 hover:text-[#157a47]"
-                }`}
-              >
-                Contact
-                {isActive("/contact") && (
-                  <span className="absolute -bottom-1.5 left-0 h-[2.5px] w-full rounded-full bg-[#157a47]" />
-                )}
-              </Link>
-            </nav>
           </div>
 
-          {/* Right Side: Auth Buttons (Desktop) */}
-          <div className="hidden items-center gap-3 lg:flex">
+          {/* 2. Center: Desktop Navigation (Centered & Evenly Spaced) */}
+          <nav className="hidden flex-1 items-center justify-center gap-8 lg:flex xl:gap-14">
+            {/* Home */}
+            <Link
+              href="/"
+              className={`relative py-1 text-[15px] font-semibold transition-colors ${
+                isActive("/")
+                  ? "text-[#157a47]"
+                  : "text-slate-800 hover:text-[#157a47]"
+              }`}
+            >
+              Home
+              {isActive("/") && (
+                <span className="absolute -bottom-1.5 left-0 h-[2.5px] w-full rounded-full bg-[#157a47]" />
+              )}
+            </Link>
+
+            {/* Product Listing */}
+            <Link
+              href="/products"
+              className={`relative py-1 text-[15px] font-semibold transition-colors ${
+                isActive("/products")
+                  ? "text-[#157a47]"
+                  : "text-slate-800 hover:text-[#157a47]"
+              }`}
+            >
+              Product Listing
+              {isActive("/products") && (
+                <span className="absolute -bottom-1.5 left-0 h-[2.5px] w-full rounded-full bg-[#157a47]" />
+              )}
+            </Link>
+
+            {/* Categories Dropdown */}
+            <div
+              className="relative"
+              onMouseEnter={() => setCategoryOpen(true)}
+              onMouseLeave={() => setCategoryOpen(false)}
+            >
+              <button
+                type="button"
+                onClick={() => setCategoryOpen((prev) => !prev)}
+                className="flex items-center gap-1.5 py-1 text-[15px] font-semibold text-slate-800 transition-colors hover:text-[#157a47]"
+              >
+                Categories
+                <svg
+                  className={`h-4 w-4 transition-transform duration-200 ${
+                    categoryOpen ? "rotate-180" : ""
+                  }`}
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  strokeWidth={2.2}
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M19 9l-7 7-7-7"
+                  />
+                </svg>
+              </button>
+
+              {categoryOpen && (
+                <div className="absolute left-1/2 top-full z-50 -translate-x-1/2 pt-3">
+                  <div className="w-52 rounded-xl border border-slate-200 bg-white py-2 shadow-lg">
+                    {categories.map((cat) => (
+                      <Link
+                        key={cat.name}
+                        href={cat.href}
+                        onClick={() => setCategoryOpen(false)}
+                        className="block px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 hover:text-[#157a47]"
+                      >
+                        {cat.name}
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* About us */}
+            <Link
+              href="/about"
+              className={`relative py-1 text-[15px] font-semibold transition-colors ${
+                isActive("/about")
+                  ? "text-[#157a47]"
+                  : "text-slate-800 hover:text-[#157a47]"
+              }`}
+            >
+              About us
+              {isActive("/about") && (
+                <span className="absolute -bottom-1.5 left-0 h-[2.5px] w-full rounded-full bg-[#157a47]" />
+              )}
+            </Link>
+
+            {/* Contact */}
+            <Link
+              href="/contact"
+              className={`relative py-1 text-[15px] font-semibold transition-colors ${
+                isActive("/contact")
+                  ? "text-[#157a47]"
+                  : "text-slate-800 hover:text-[#157a47]"
+              }`}
+            >
+              Contact
+              {isActive("/contact") && (
+                <span className="absolute -bottom-1.5 left-0 h-[2.5px] w-full rounded-full bg-[#157a47]" />
+              )}
+            </Link>
+          </nav>
+
+          {/* 3. Right Side: Auth Buttons (Desktop) */}
+          <div className="hidden shrink-0 items-center gap-3 lg:flex">
             <Link
               href="/login"
               className="inline-flex items-center gap-2 rounded-lg border border-slate-400 bg-white px-4 py-2 text-sm font-semibold text-slate-800 transition hover:border-slate-600 hover:bg-slate-50"
@@ -202,7 +200,7 @@ export default function Navbar() {
           <button
             type="button"
             onClick={() => setMenuOpen((prev) => !prev)}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-300 text-slate-700 transition hover:bg-slate-50 lg:hidden"
+            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-slate-300 text-slate-700 transition hover:bg-slate-50 lg:hidden"
             aria-label="Toggle Menu"
           >
             {menuOpen ? (
