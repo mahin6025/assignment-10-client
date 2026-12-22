@@ -1,7 +1,9 @@
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Toaster } from 'sonner';
-import Chatbot from "./components/chatbot/chatbot";
+import Chatbot from "@/app/components/chatbot/chatbot";
+import Footer from "@/app/components/Footer"
+import Navbar from "@/app/components/Navbar";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -25,14 +27,18 @@ export default function RootLayout({ children }) {
      
      <body className="min-h-screen bg-cover bg-center bg-no-repeat bg-fixed">
 
-      
+      <Navbar />
       
       <main className="grow">{children}</main>
+       
         <Chatbot />
 
       <Toaster position="top-center" />
 
+     <Footer />
+
       </body>
+      
     </html>
   );
 }
