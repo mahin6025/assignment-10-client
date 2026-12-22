@@ -1,7 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
 
-//你自己的/প্রজেক্টের সোশ্যাল লিংক এখানে বসাও
 const socialLinks = {
   facebook: "https://www.facebook.com/shopsphere",
   x: "https://x.com/shopsphere",
@@ -13,8 +12,8 @@ const socialLinks = {
 export default function Footer() {
   return (
     <footer className="w-full bg-white py-6 sm:py-8">
-      {/* Central Container: Same 4-finger Left & Right Gap */}
-     <div className="mx-auto w-full max-w-[1580px] px-4 sm:px-6 lg:px-8">
+      {/* Central Container: 6-finger Left & Right Gap */}
+      <div className="mx-auto w-full max-w-[1580px] px-4 sm:px-6 lg:px-8">
         <div className="rounded-2xl border border-slate-200 bg-white px-6 py-8 shadow-[0_2px_12px_rgba(15,23,42,0.04)] sm:px-8 lg:px-10 lg:py-9">
           
           {/* Main Footer Row */}
@@ -42,7 +41,7 @@ export default function Footer() {
                 </p>
               </div>
 
-              {/* Social Icons - Click to open respective app/site */}
+              {/* Social Icons */}
               <div className="mt-5 flex items-center gap-2.5">
                 {/* Facebook */}
                 <a
@@ -111,7 +110,7 @@ export default function Footer() {
               </div>
             </div>
 
-            {/* Vertical Divider 1 (Desktop) */}
+            {/* Vertical Divider 1 */}
             <div className="hidden w-px shrink-0 bg-slate-200 lg:block" />
 
             {/* 2. Quick Navigation */}
@@ -128,7 +127,7 @@ export default function Footer() {
                   <Link href="/products" className="transition hover:text-[#157a47]">
                     Product Listing
                   </Link>
-                  <Link href="/products" className="transition hover:text-[#157a47]">
+                  <Link href="/categories" className="transition hover:text-[#157a47]">
                     Categories
                   </Link>
                 </div>
@@ -144,7 +143,7 @@ export default function Footer() {
               </div>
             </div>
 
-            {/* Vertical Divider 2 (Desktop) */}
+            {/* Vertical Divider 2 */}
             <div className="hidden w-px shrink-0 bg-slate-200 lg:block" />
 
             {/* 3. Get in Touch */}
@@ -155,11 +154,7 @@ export default function Footer() {
 
               <ul className="mt-4 space-y-2.5 text-sm text-slate-700">
                 <li className="flex items-center gap-2.5">
-                  <svg
-                    className="h-4 w-4 shrink-0 text-slate-800"
-                    fill="currentColor"
-                    viewBox="0 0 24 24"
-                  >
+                  <svg className="h-4 w-4 shrink-0 text-slate-800" fill="currentColor" viewBox="0 0 24 24">
                     <path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z" />
                   </svg>
                   <a
@@ -171,11 +166,7 @@ export default function Footer() {
                 </li>
 
                 <li className="flex items-center gap-2.5">
-                  <svg
-                    className="h-4 w-4 shrink-0 text-slate-800"
-                    fill="currentColor"
-                    viewBox="0 0 24 24"
-                  >
+                  <svg className="h-4 w-4 shrink-0 text-slate-800" fill="currentColor" viewBox="0 0 24 24">
                     <path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.61 21 3 13.39 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.46.57 3.58a1 1 0 0 1-.25 1.01l-2.2 2.2z" />
                   </svg>
                   <a
@@ -187,11 +178,7 @@ export default function Footer() {
                 </li>
 
                 <li className="flex items-center gap-2.5">
-                  <svg
-                    className="h-4 w-4 shrink-0 text-slate-800"
-                    fill="currentColor"
-                    viewBox="0 0 24 24"
-                  >
+                  <svg className="h-4 w-4 shrink-0 text-slate-800" fill="currentColor" viewBox="0 0 24 24">
                     <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z" />
                   </svg>
                   <span>Dhaka, Bangladesh</span>
@@ -199,7 +186,7 @@ export default function Footer() {
               </ul>
             </div>
 
-            {/* Vertical Divider 3 (Desktop) */}
+            {/* Vertical Divider 3 */}
             <div className="hidden w-px shrink-0 bg-slate-200 lg:block" />
 
             {/* 4. Copyright */}
