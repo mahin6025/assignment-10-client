@@ -208,8 +208,8 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* 2. Our Story & Mission */}
-      <section className="border-y border-slate-200 bg-slate-50/70 py-14 sm:py-16">
+      {/* 2. Our Story & Mission - VERY LIGHT GREEN BACKGROUND */}
+      <section className="border-y border-[#DCEFE2] bg-[#F3FAF5] py-14 sm:py-16">
         <div className="mx-auto w-full max-w-[1580px] px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 gap-10 lg:grid-cols-2 lg:items-center">
             <div>
@@ -228,7 +228,7 @@ export default function AboutPage() {
             </div>
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+              <div className="rounded-2xl border border-[#DCEFE2] bg-white p-6 shadow-[0_2px_12px_rgba(21,122,71,0.04)]">
                 <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#eaf5eb] text-[#157a47]">
                   <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M13 16h-1v-4h-1m1-4h.01M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z" />
@@ -240,7 +240,7 @@ export default function AboutPage() {
                 </p>
               </div>
 
-              <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+              <div className="rounded-2xl border border-[#DCEFE2] bg-white p-6 shadow-[0_2px_12px_rgba(21,122,71,0.04)]">
                 <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#eaf5eb] text-[#157a47]">
                   <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0z" />
@@ -299,15 +299,15 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* 4. Why Choose Us */}
-      <section className="border-y border-slate-200 bg-slate-50/70 py-14 sm:py-16">
+      {/* 4. Why Choose Us - VERY LIGHT GREEN BACKGROUND */}
+      <section className="border-y border-[#DCEFE2] bg-[#F3FAF5] py-14 sm:py-16">
         <div className="mx-auto w-full max-w-[1580px] px-4 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-2xl text-center">
             <p className="text-xs font-bold uppercase tracking-wider text-[#157a47]">
               What Makes Us Different
             </p>
             <h2 className="mt-2 text-2xl font-black tracking-tight text-[#0b132b] sm:text-3xl lg:text-4xl">
-              Built for Trust, Value & Community
+              Built for Trust, Value &amp; Community
             </h2>
           </div>
 
@@ -315,7 +315,7 @@ export default function AboutPage() {
             {values.map((val) => (
               <div
                 key={val.title}
-                className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
+                className="rounded-2xl border border-[#DCEFE2] bg-white p-6 shadow-[0_2px_12px_rgba(21,122,71,0.04)]"
               >
                 <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#eaf5eb] text-[#157a47]">
                   {val.icon}

@@ -16,7 +16,7 @@ const client = new MongoClient(uri, {
 const clientPromise = client.connect();
 
 const db = 
-(await clientPromise).db();
+(await clientPromise).db("shopsher");
 
 export const auth = betterAuth({
   database: mongodbAdapter(db, {
@@ -43,4 +43,43 @@ export const auth = betterAuth({
   plugins: [
     jwt(), 
   ],
+
+  user: {
+    additionalFields: {
+      role: {
+        type: "string",
+        required: false,
+        defaultValue: "buy", // buy | sell (admin শুধু DB থেকে ম্যানুয়ালি সেট)
+      },
+      premium: {
+        type: "boolean",
+        required: false,
+        defaultValue: false,
+        input: false, // কেউ API কল করে নিজেকে premium বানাতে পারবে না
+      },
+    },
+  },
+
+  // রেজিস্ট্রেশনের সময় role স্যানিটাইজ: শুধু buy/sell গ্রহণযোগ্য
+  databaseHooks: {
+    user: {
+      create: {
+        before: async (user) => {
+          const allowedRoles = ["buy", "sell"];
+          const safeRole = allowedRoles.includes(user.role)
+            ? user.role
+            : "buy";
+
+          return {
+            data: {
+              ...user,
+              role: safeRole,
+              premium: false,
+            },
+          };
+        },
+      },
+    },
+  },
+
 });
