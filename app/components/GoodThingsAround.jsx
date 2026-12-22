@@ -48,13 +48,14 @@ const testimonials = [
 
 export default function GoodThingsAround() {
   return (
-    <section className="w-full border-y border-slate-200 bg-slate-50/70 py-14 sm:py-16">
+    // Extremely Light Green Background
+    <section className="w-full border-y border-[#DCEFE2] bg-[#F3FAF5] py-14 sm:py-16">
       {/* Central Container: Same 6-finger Left & Right Gap */}
       <div className="mx-auto w-full max-w-[1580px] px-4 sm:px-6 lg:px-8">
         
         {/* Section Header */}
         <div className="mx-auto max-w-3xl text-center">
-          <span className="inline-flex items-center gap-2 rounded-full bg-[#dff1e2] px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-[#157a47] sm:text-sm">
+          <span className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-[#157a47] shadow-sm border border-[#DCEFE2] sm:text-sm">
             <svg
               className="h-4 w-4"
               fill="currentColor"
@@ -76,7 +77,7 @@ export default function GoodThingsAround() {
         </div>
 
         {/* Trust Stats Bar */}
-        <div className="mt-10 grid grid-cols-2 gap-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:grid-cols-4 sm:gap-6">
+        <div className="mt-10 grid grid-cols-2 gap-4 rounded-2xl border border-[#DCEFE2] bg-white p-6 shadow-[0_2px_12px_rgba(21,122,71,0.04)] sm:grid-cols-4 sm:gap-6">
           {highlights.map((item) => (
             <div key={item.label} className="text-center">
               <p className="text-2xl font-black text-[#157a47] sm:text-3xl">
@@ -94,7 +95,7 @@ export default function GoodThingsAround() {
           {testimonials.map((item) => (
             <article
               key={item.name}
-              className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-[0_2px_12px_rgba(15,23,42,0.04)] transition-all duration-200 hover:-translate-y-1 hover:border-[#157a47]/40 hover:shadow-md"
+              className="flex flex-col justify-between rounded-2xl border border-[#DCEFE2] bg-white p-6 shadow-[0_2px_12px_rgba(21,122,71,0.04)] transition-all duration-200 hover:-translate-y-1 hover:border-[#157a47]/50 hover:shadow-md"
             >
               <div>
                 {/* 5 Stars */}
@@ -135,7 +136,7 @@ export default function GoodThingsAround() {
         </div>
 
         {/* Bottom CTA */}
-        <div className="mt-10 flex flex-col items-center justify-between gap-4 rounded-2xl border border-[#157a47]/20 bg-[#f3faf4] px-6 py-6 text-center sm:flex-row sm:text-left">
+        <div className="mt-10 flex flex-col items-center justify-between gap-4 rounded-2xl border border-[#CBE8D4] bg-white px-6 py-6 text-center shadow-sm sm:flex-row sm:text-left">
           <div>
             <h3 className="text-lg font-extrabold text-[#0b132b] sm:text-xl">
               Want to share your ShopSphere experience?

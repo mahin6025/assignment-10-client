@@ -146,7 +146,7 @@ export default function Footer() {
             {/* Vertical Divider 2 */}
             <div className="hidden w-px shrink-0 bg-slate-200 lg:block" />
 
-            {/* 3. Get in Touch */}
+            {/* 3. Get in Touch (Plain text - no mailto/tel links) */}
             <div className="border-b border-slate-200 pb-6 lg:w-[27%] lg:border-b-0 lg:pb-0 lg:px-8">
               <h4 className="text-sm font-bold text-slate-900 sm:text-base">
                 Get in Touch
@@ -157,24 +157,14 @@ export default function Footer() {
                   <svg className="h-4 w-4 shrink-0 text-slate-800" fill="currentColor" viewBox="0 0 24 24">
                     <path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z" />
                   </svg>
-                  <a
-                    href="mailto:support@shopsphere.com"
-                    className="break-all transition hover:text-[#157a47]"
-                  >
-                    support@shopsphere.com
-                  </a>
+                  <span className="break-all">support@shopsphere.com</span>
                 </li>
 
                 <li className="flex items-center gap-2.5">
                   <svg className="h-4 w-4 shrink-0 text-slate-800" fill="currentColor" viewBox="0 0 24 24">
                     <path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.61 21 3 13.39 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.46.57 3.58a1 1 0 0 1-.25 1.01l-2.2 2.2z" />
                   </svg>
-                  <a
-                    href="tel:+8801234567890"
-                    className="transition hover:text-[#157a47]"
-                  >
-                    +880 1234 567890
-                  </a>
+                  <span>+880 1234 567890</span>
                 </li>
 
                 <li className="flex items-center gap-2.5">
