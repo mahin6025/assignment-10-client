@@ -6,6 +6,7 @@ import Link from "next/link";
 import { toast } from "sonner";
 import { productApi, categoryApi, unwrapData, unwrapList } from "@/app/lib/api";
 
+
 const CONDITIONS = ["New", "Like New", "Used", "Refurbished"];
 
 export default function EditListingPage() {
@@ -105,11 +106,12 @@ export default function EditListingPage() {
     <div>
       <div className="mb-5">
         <Link
-          href="/dashboard/seller/listings"
+          href="/dashboard/seller"
           className="text-sm font-bold text-[#157a47] hover:underline"
         >
           ← Back to My Listings
         </Link>
+        
         <h1 className="mt-2 text-2xl font-black text-[#0b132b] sm:text-3xl">
           Edit <span className="text-[#157a47]">Listing</span>
         </h1>

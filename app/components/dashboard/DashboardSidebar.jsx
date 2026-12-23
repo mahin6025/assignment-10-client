@@ -4,17 +4,17 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const MENU = {
-  buy: [
+  buyer: [
     { name: "Overview", href: "/dashboard/user", exact: true },
     { name: "My Orders", href: "/dashboard/user/orders" },
     { name: "My Reviews", href: "/dashboard/user/reviews" },
     { name: "Become a Seller", href: "/dashboard/user/become-seller" },
     { name: "Profile", href: "/dashboard/user/profile" },
   ],
-  sell: [
+  seller: [
     { name: "Overview", href: "/dashboard/seller", exact: true },
     { name: "My Listings", href: "/dashboard/seller/listings" },
-    { name: "Create Listing", href: "/dashboard/seller/listings/create" },
+    { name: "Create Listing", href: "/dashboard/seller/create" },
     { name: "My Sales", href: "/dashboard/seller/sales" },
     { name: "My Purchases", href: "/dashboard/seller/purchases" },
     { name: "Profile", href: "/dashboard/seller/profile" },
@@ -33,7 +33,7 @@ const MENU = {
 
 export default function DashboardSidebar({ role, open, onClose }) {
   const pathname = usePathname();
-  const items = MENU[role] || MENU.buy;
+ const items = MENU[role] || MENU.buyer;
 
   const isActive = (href, exact) => {
     if (exact) return pathname === href;

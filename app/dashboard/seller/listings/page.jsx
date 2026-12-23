@@ -48,8 +48,7 @@ export default function MyListingsPage() {
           </p>
         </div>
 
-        <Link
-          href="/dashboard/seller/listings/create"
+        <Link href="/dashboard/seller/create"
           className="inline-flex w-fit items-center gap-2 rounded-xl bg-[#157a47] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#11633a]"
         >
           + Create Listing
@@ -67,8 +66,7 @@ export default function MyListingsPage() {
           <p className="text-sm text-slate-600">
             You haven&apos;t created any listings yet.
           </p>
-          <Link
-            href="/dashboard/seller/listings/create"
+          <Link href="/dashboard/seller/create"
             className="mt-4 inline-flex rounded-xl bg-[#157a47] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#11633a]"
           >
             Create Your First Listing

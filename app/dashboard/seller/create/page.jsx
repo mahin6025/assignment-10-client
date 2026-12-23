@@ -8,6 +8,13 @@ import { productApi, categoryApi, unwrapList } from "@/app/lib/api";
 
 const CONDITIONS = ["New", "Like New", "Used", "Refurbished"];
 
+const FALLBACK_CATEGORIES = [
+  { name: "Electronics" },
+  { name: "Fashion" },
+  { name: "Home & Living" },
+  { name: "Accessories" },
+];
+
 export default function CreateListingPage() {
   const router = useRouter();
   const [categories, setCategories] = useState([]);
@@ -24,24 +31,42 @@ export default function CreateListingPage() {
   });
 
   useEffect(() => {
+    let active = true;
+
     (async () => {
       try {
         const res = await categoryApi.getAll();
         const list = unwrapList(res);
+
+        if (!active) return;
+
         if (list.length > 0) {
           setCategories(list);
-          setForm((prev) => ({ ...prev, category: list[0].name }));
+          setForm((prev) => ({
+            ...prev,
+            category: prev.category || list[0].name,
+          }));
+        } else {
+          // API খালি দিলে fallback
+          setCategories(FALLBACK_CATEGORIES);
+          setForm((prev) => ({
+            ...prev,
+            category: prev.category || FALLBACK_CATEGORIES[0].name,
+          }));
         }
       } catch {
-        // fallback to fixed categories
-        setCategories([
-          { name: "Electronics" },
-          { name: "Fashion" },
-          { name: "Home & Living" },
-          { name: "Accessories" },
-        ]);
+        if (!active) return;
+        setCategories(FALLBACK_CATEGORIES);
+        setForm((prev) => ({
+          ...prev,
+          category: prev.category || FALLBACK_CATEGORIES[0].name,
+        }));
       }
     })();
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   const handleChange = (e) => {
@@ -91,11 +116,12 @@ export default function CreateListingPage() {
     <div>
       <div className="mb-5">
         <Link
-          href="/dashboard/seller/listings"
+          href="/dashboard/seller"
           className="text-sm font-bold text-[#157a47] hover:underline"
         >
           ← Back to My Listings
         </Link>
+
         <h1 className="mt-2 text-2xl font-black text-[#0b132b] sm:text-3xl">
           Create <span className="text-[#157a47]">Listing</span>
         </h1>
@@ -231,13 +257,22 @@ export default function CreateListingPage() {
           )}
         </div>
 
-        <button
-          type="submit"
-          disabled={loading}
-          className="w-full rounded-xl bg-[#157a47] px-6 py-3.5 text-base font-bold text-white hover:bg-[#11633a] disabled:opacity-60"
-        >
-          {loading ? "Submitting..." : "Submit for Approval"}
-        </button>
+        <div className="flex flex-col gap-3 sm:flex-row">
+          <button
+            type="submit"
+            disabled={loading}
+            className="flex-1 rounded-xl bg-[#157a47] px-6 py-3.5 text-base font-bold text-white hover:bg-[#11633a] disabled:opacity-60"
+          >
+            {loading ? "Submitting..." : "Submit for Approval"}
+          </button>
+
+          <Link
+            href="/dashboard/seller/listings"
+            className="inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-6 py-3.5 text-base font-bold text-slate-800 hover:border-[#157a47]"
+          >
+            Cancel
+          </Link>
+        </div>
       </form>
     </div>
   );

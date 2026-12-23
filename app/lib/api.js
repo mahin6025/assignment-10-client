@@ -154,6 +154,17 @@ export const userApi = {
     }),
 };
 
+// ===================== SELLER =====================
+export const sellerApi = {
+  stats: () => request("/stats/seller", { requireAuth: true }),
+  updateProfile: (payload) =>
+    request("/users/seller-profile", {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+      requireAuth: true,
+    }),
+};
+
 // ===================== CATEGORIES =====================
 export const categoryApi = {
   getAll: () => request("/categories"),

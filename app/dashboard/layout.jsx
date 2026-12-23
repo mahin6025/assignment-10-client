@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useSession } from "@/app/lib/auth-client";
@@ -9,11 +9,23 @@ import DashboardSidebar from "@/app/components/dashboard/DashboardSidebar";
 export default function DashboardLayout({ children }) {
   const router = useRouter();
   const pathname = usePathname();
-  const { data: session, isPending } = useSession();
+  const { data: session, isPending, refetch } = useSession();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  // একই pathname-এ বারবার refetch না করার জন্য
+  const refreshedForPath = useRef("");
 
   const user = session?.user;
   const role = user?.role || "buyer";
+
+  // 🔄 পেজ/রুট বদলালে সেশন ফ্রেশ করার চেষ্টা (ক্যাশ বাইপাস)
+  useEffect(() => {
+    if (isPending || !user) return;
+    if (refreshedForPath.current === pathname) return;
+
+    refreshedForPath.current = pathname;
+    refetch?.({ query: { disableCookieCache: true } }).catch(() => {});
+  }, [isPending, user, pathname, refetch]);
 
   useEffect(() => {
     if (isPending) return;
@@ -91,7 +103,7 @@ export default function DashboardLayout({ children }) {
             )}
 
             {/* 
-              ⚠️ Next.js Instant Navigation-এর জন্য {children} সবসময় রেন্ডার হতে হবে।
+              Next.js Instant Navigation-এর জন্য {children} সবসময় রেন্ডার হতে হবে।
               তাই ব্লক অবস্থায় DOM থেকে সরানোর বদলে শুধু visually hidden করা হচ্ছে।
             */}
             <div
