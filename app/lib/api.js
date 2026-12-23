@@ -54,18 +54,21 @@ export function unwrapData(res) {
 export const productApi = {
   getAll: () => request("/products"),
   getById: (id) => request(`/products/${id}`),
+
   create: (payload) =>
     request("/products", {
       method: "POST",
       body: JSON.stringify(payload),
       requireAuth: true,
     }),
+
   update: (id, payload) =>
     request(`/products/${id}`, {
       method: "PUT",
       body: JSON.stringify(payload),
       requireAuth: true,
     }),
+
   remove: (id) =>
     request(`/products/${id}`, { method: "DELETE", requireAuth: true }),
 
@@ -84,14 +87,36 @@ export const productApi = {
 
 // ===================== ORDERS =====================
 export const orderApi = {
+  // Buyer: Buy Now
+  create: (listingId) =>
+    request("/orders", {
+      method: "POST",
+      body: JSON.stringify({ listingId }),
+      requireAuth: true,
+    }),
+
+  // Buyer
   myOrders: () => request("/orders/my-orders", { requireAuth: true }),
-  getById: (id) => request(`/orders/${id}`, { requireAuth: true }),
   markDelivered: (id) =>
     request(`/orders/${id}/deliver`, { method: "PATCH", requireAuth: true }),
+
+  // Seller
+  mySales: () => request("/orders/my-sales", { requireAuth: true }),
+  markShipped: (id) =>
+    request(`/orders/${id}/ship`, { method: "PATCH", requireAuth: true }),
+
+  // Common
+  getById: (id) => request(`/orders/${id}`, { requireAuth: true }),
+
+  // Admin
+  adminAll: () => request("/orders/admin/all", { requireAuth: true }),
+  refund: (id) =>
+    request(`/orders/${id}/refund`, { method: "PATCH", requireAuth: true }),
 };
 
 // ===================== REVIEWS =====================
 export const reviewApi = {
+  // Buyer
   myReviews: () => request("/reviews/my-reviews", { requireAuth: true }),
   create: (payload) =>
     request("/reviews", {
@@ -99,11 +124,24 @@ export const reviewApi = {
       body: JSON.stringify(payload),
       requireAuth: true,
     }),
+
+  // Public
+  byListing: (listingId) => request(`/reviews/listing/${listingId}`),
+
+  // Admin
+  adminAll: () => request("/reviews/admin", { requireAuth: true }),
+  remove: (id) =>
+    request(`/reviews/${id}`, { method: "DELETE", requireAuth: true }),
 };
 
 // ===================== WISHLIST =====================
 export const wishlistApi = {
   my: () => request("/wishlists/my", { requireAuth: true }),
+};
+
+// ===================== TRANSACTIONS =====================
+export const transactionApi = {
+  adminAll: () => request("/transactions/admin", { requireAuth: true }),
 };
 
 // ===================== USERS =====================
@@ -164,4 +202,17 @@ export const adminApi = {
     request(`/users/${id}/approve`, { method: "PATCH", requireAuth: true }),
   rejectSeller: (id) =>
     request(`/users/${id}/reject`, { method: "PATCH", requireAuth: true }),
+
+  // Orders (Admin page-এর কম্প্যাটিবিলিটি)
+  orders: () => request("/orders/admin/all", { requireAuth: true }),
+  refundOrder: (id) =>
+    request(`/orders/${id}/refund`, { method: "PATCH", requireAuth: true }),
+
+  // Transactions (Admin page-এর কম্প্যাটিবিলিটি)
+  transactions: () => request("/transactions/admin", { requireAuth: true }),
+
+  // Reviews (Admin page-এর কম্প্যাটিবিলিটি)
+  reviews: () => request("/reviews/admin", { requireAuth: true }),
+  deleteReview: (id) =>
+    request(`/reviews/${id}`, { method: "DELETE", requireAuth: true }),
 };
