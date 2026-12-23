@@ -1,26 +1,75 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { toast } from "sonner";
+import { useSession, signOut } from "@/app/lib/auth-client";
 
 const navLinks = [
   { name: "Home", href: "/" },
   { name: "Product Listing", href: "/products" },
-  { name: "Categories", href: "/categories" }, // Explore Categories পেজে যাবে
+  { name: "Categories", href: "/categories" },
   { name: "About us", href: "/about" },
   { name: "Contact", href: "/contact" },
 ];
 
+function roleLabel(role) {
+  if (role === "admin") return "Admin";
+  if (role === "sell") return "Seller";
+  return "Buyer";
+}
+
+function roleBadgeClass(role) {
+  if (role === "admin") return "bg-slate-900 text-white";
+  if (role === "sell") return "bg-[#157a47] text-white";
+  return "bg-[#eaf5eb] text-[#157a47]";
+}
+
 export default function Navbar() {
   const pathname = usePathname();
+  const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
+  const profileRef = useRef(null);
+
+  const { data: session, isPending } = useSession();
+  const user = session?.user;
+  const role = user?.role || "buy";
+
+  // Click outside to close profile dropdown
+  useEffect(() => {
+    function handleClickOutside(event) {
+      if (profileRef.current && !profileRef.current.contains(event.target)) {
+        setProfileOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
 
   const isActive = (href) => {
     if (href === "/") return pathname === "/";
     return pathname.startsWith(href);
   };
+
+  const handleSignOut = async () => {
+    try {
+      await signOut();
+      toast.success("Logged out successfully");
+      setProfileOpen(false);
+      setMenuOpen(false);
+      router.push("/");
+      router.refresh();
+    } catch {
+      toast.error("Failed to log out");
+    }
+  };
+
+  const initials = (user?.name || user?.email || "U")
+    .slice(0, 2)
+    .toUpperCase();
 
   return (
     <header className="sticky top-0 z-50 w-full bg-white/90 py-3 backdrop-blur-md">
@@ -70,27 +119,168 @@ export default function Navbar() {
             })}
           </nav>
 
-          {/* Right: Auth Buttons */}
+          {/* Right: Auth / Profile (Desktop) */}
           <div className="hidden shrink-0 items-center gap-3 lg:flex">
-            <Link
-              href="/login"
-              className="inline-flex items-center gap-2 rounded-lg border border-slate-400 bg-white px-4 py-2 text-sm font-semibold text-slate-800 transition hover:border-slate-600 hover:bg-slate-50"
-            >
-              <svg className="h-4 w-4 text-slate-800" fill="currentColor" viewBox="0 0 24 24">
-                <path d="M12 12a4.5 4.5 0 1 0-4.5-4.5A4.5 4.5 0 0 0 12 12Zm0 2.25c-3.6 0-7.5 1.8-7.5 5.25V21h15v-1.5c0-3.45-3.9-5.25-7.5-5.25Z" />
-              </svg>
-              Login
-            </Link>
+            {isPending ? (
+              <div className="h-10 w-24 animate-pulse rounded-lg bg-slate-100" />
+            ) : user ? (
+              <div className="relative" ref={profileRef}>
+                {/* Profile Trigger Button */}
+                <button
+                  type="button"
+                  onClick={() => setProfileOpen((prev) => !prev)}
+                  className="flex items-center gap-2.5 rounded-full border border-slate-200 bg-slate-50 py-1.5 pl-1.5 pr-3 transition hover:border-[#157a47]/50"
+                >
+                  {user.image ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={user.image}
+                      alt={user.name || "User"}
+                      className="h-8 w-8 rounded-full object-cover"
+                    />
+                  ) : (
+                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#157a47] text-xs font-bold text-white">
+                      {initials}
+                    </span>
+                  )}
 
-            <Link
-              href="/register"
-              className="inline-flex items-center gap-2 rounded-lg bg-[#157a47] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#11633a]"
-            >
-              <svg className="h-4 w-4 text-white" fill="currentColor" viewBox="0 0 24 24">
-                <path d="M10 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4Zm0 2c-3.33 0-6 1.67-6 4v1h12v-1c0-2.33-2.67-4-6-4Zm9-3V9h-2v2h-2v2h2v2h2v-2h2v-2h-2Z" />
-              </svg>
-              Register
-            </Link>
+                  <span className="max-w-[110px] truncate text-sm font-semibold text-slate-800">
+                    {user.name || user.email}
+                  </span>
+
+                  <svg
+                    className={`h-4 w-4 text-slate-500 transition-transform ${
+                      profileOpen ? "rotate-180" : ""
+                    }`}
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    strokeWidth={2.2}
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      d="M19 9l-7 7-7-7"
+                    />
+                  </svg>
+                </button>
+
+                {/* Profile Dropdown */}
+                {profileOpen && (
+                  <div className="absolute right-0 z-50 mt-2 w-64 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl">
+                    {/* User Info */}
+                    <div className="border-b border-slate-100 px-3 py-2.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="truncate text-sm font-bold text-slate-900">
+                          {user.name || "User"}
+                        </p>
+                        <span
+                          className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${roleBadgeClass(
+                            role
+                          )}`}
+                        >
+                          {roleLabel(role)}
+                        </span>
+                      </div>
+                      <p className="truncate text-xs text-slate-500">
+                        {user.email}
+                      </p>
+                    </div>
+
+                    {/* Links */}
+                    <div className="py-1">
+                      <Link
+                        href="/dashboard"
+                        onClick={() => setProfileOpen(false)}
+                        className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 hover:text-[#157a47]"
+                      >
+                        <svg
+                          className="h-4 w-4"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                          stroke="currentColor"
+                          strokeWidth={2}
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            d="M3 12l9-9 9 9M5 10v10h14V10"
+                          />
+                        </svg>
+                        Dashboard
+                      </Link>
+
+                      <Link
+                        href="/profile"
+                        onClick={() => setProfileOpen(false)}
+                        className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 hover:text-[#157a47]"
+                      >
+                        <svg
+                          className="h-4 w-4"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                          stroke="currentColor"
+                          strokeWidth={2}
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
+                          />
+                        </svg>
+                        Profile Settings
+                      </Link>
+                    </div>
+
+                    {/* Logout */}
+                    <div className="border-t border-slate-100 pt-1">
+                      <button
+                        type="button"
+                        onClick={handleSignOut}
+                        className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-semibold text-red-600 transition hover:bg-red-50"
+                      >
+                        <svg
+                          className="h-4 w-4"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                          stroke="currentColor"
+                          strokeWidth={2}
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a2 2 0 01-2 2H6a2 2 0 01-2-2V7a2 2 0 012-2h5a2 2 0 012 2v1"
+                          />
+                        </svg>
+                        Logout
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <>
+                <Link
+                  href="/login"
+                  className="inline-flex items-center gap-2 rounded-lg border border-slate-400 bg-white px-4 py-2 text-sm font-semibold text-slate-800 transition hover:border-slate-600 hover:bg-slate-50"
+                >
+                  <svg className="h-4 w-4 text-slate-800" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M12 12a4.5 4.5 0 1 0-4.5-4.5A4.5 4.5 0 0 0 12 12Zm0 2.25c-3.6 0-7.5 1.8-7.5 5.25V21h15v-1.5c0-3.45-3.9-5.25-7.5-5.25Z" />
+                  </svg>
+                  Login
+                </Link>
+
+                <Link
+                  href="/register"
+                  className="inline-flex items-center gap-2 rounded-lg bg-[#157a47] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#11633a]"
+                >
+                  <svg className="h-4 w-4 text-white" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M10 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4Zm0 2c-3.33 0-6 1.67-6 4v1h12v-1c0-2.33-2.67-4-6-4Zm9-3V9h-2v2h-2v2h2v2h2v-2h2v-2h-2Z" />
+                  </svg>
+                  Register
+                </Link>
+              </>
+            )}
           </div>
 
           {/* Mobile Menu Button */}
@@ -135,21 +325,82 @@ export default function Navbar() {
               })}
             </nav>
 
-            <div className="mt-4 grid grid-cols-2 gap-3 border-t border-slate-200 pt-4">
-              <Link
-                href="/login"
-                onClick={() => setMenuOpen(false)}
-                className="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-400 px-4 py-2.5 text-sm font-semibold text-slate-800 hover:bg-slate-50"
-              >
-                Login
-              </Link>
-              <Link
-                href="/register"
-                onClick={() => setMenuOpen(false)}
-                className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#157a47] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#11633a]"
-              >
-                Register
-              </Link>
+            <div className="mt-4 border-t border-slate-200 pt-4">
+              {user ? (
+                <div className="flex flex-col gap-2">
+                  {/* Mobile User Info */}
+                  <div className="flex items-center gap-3 rounded-lg bg-slate-50 px-3 py-2.5">
+                    {user.image ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={user.image}
+                        alt=""
+                        className="h-9 w-9 rounded-full object-cover"
+                      />
+                    ) : (
+                      <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#157a47] text-xs font-bold text-white">
+                        {initials}
+                      </span>
+                    )}
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-bold text-slate-900">
+                        {user.name || "User"}
+                      </p>
+                      <p className="truncate text-xs text-slate-500">
+                        {user.email}
+                      </p>
+                    </div>
+                    <span
+                      className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${roleBadgeClass(
+                        role
+                      )}`}
+                    >
+                      {roleLabel(role)}
+                    </span>
+                  </div>
+
+                  <Link
+                    href="/dashboard"
+                    onClick={() => setMenuOpen(false)}
+                    className="w-full rounded-lg bg-[#157a47] px-4 py-2.5 text-center text-sm font-semibold text-white"
+                  >
+                    Dashboard
+                  </Link>
+
+                  <Link
+                    href="/profile"
+                    onClick={() => setMenuOpen(false)}
+                    className="w-full rounded-lg border border-slate-300 px-4 py-2.5 text-center text-sm font-semibold text-slate-800"
+                  >
+                    Profile Settings
+                  </Link>
+
+                  <button
+                    type="button"
+                    onClick={handleSignOut}
+                    className="w-full rounded-lg border border-red-300 px-4 py-2.5 text-sm font-semibold text-red-600"
+                  >
+                    Logout
+                  </button>
+                </div>
+              ) : (
+                <div className="grid grid-cols-2 gap-3">
+                  <Link
+                    href="/login"
+                    onClick={() => setMenuOpen(false)}
+                    className="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-400 px-4 py-2.5 text-sm font-semibold text-slate-800 hover:bg-slate-50"
+                  >
+                    Login
+                  </Link>
+                  <Link
+                    href="/register"
+                    onClick={() => setMenuOpen(false)}
+                    className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#157a47] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#11633a]"
+                  >
+                    Register
+                  </Link>
+                </div>
+              )}
             </div>
           </div>
         )}
