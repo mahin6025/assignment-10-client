@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { signUp } from "@/app/lib/auth-client";
+import { signUp, signIn } from "@/app/lib/auth-client";
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -39,7 +39,7 @@ export default function RegisterPage() {
 
     setLoading(true);
     try {
-      const { error } = await signUp.email({
+      const { data, error } = await signUp.email({
         name: form.name.trim(),
         email: form.email.trim(),
         password: form.password,
@@ -52,8 +52,34 @@ export default function RegisterPage() {
         return;
       }
 
-      toast.success("Account created successfully! Please log in.");
-      router.push("/login");
+      const assignedRole = data?.user?.role || role;
+
+      // Seller: admin approval ছাড়া লগইন হবে না
+      if (assignedRole === "sell") {
+        toast.success(
+          "Seller account created! Please wait for admin approval before logging in."
+        );
+        router.push("/login");
+        return;
+      }
+
+      // Buyer: সাথে সাথে লগইন
+      const { error: signInError } = await signIn.email({
+        email: form.email.trim(),
+        password: form.password,
+      });
+
+      if (signInError) {
+        toast.error(
+          "Account created, but auto login failed. Please log in manually."
+        );
+        router.push("/login");
+        return;
+      }
+
+      toast.success("Buyer account created! Start exploring products.");
+      router.push("/products");
+      router.refresh();
     } catch {
       toast.error("Registration failed. Please try again.");
     } finally {
@@ -65,7 +91,7 @@ export default function RegisterPage() {
     <main className="w-full bg-white py-8 sm:py-10">
       {/* Central Container: 6-finger Left & Right Gap */}
       <div className="mx-auto w-full max-w-[1580px] px-4 sm:px-6 lg:px-8">
-        
+
         {/* Top Centered Brand Logo */}
         <div className="mb-8 flex items-center justify-center sm:mb-10">
           <Link href="/" className="inline-flex items-center gap-3">
@@ -86,7 +112,7 @@ export default function RegisterPage() {
 
         {/* Main Register Grid */}
         <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-8">
-          
+
           {/* Left Side: Promo Text + rg.png Illustration */}
           <div className="flex flex-col items-center px-2 text-center lg:col-span-6 lg:items-start lg:px-4 lg:text-left">
             {/* Top Badge */}
