@@ -24,18 +24,26 @@ export default function LoginPage() {
 
     setLoading(true);
     try {
-      const { error } = await signIn.email({
+      const { data, error } = await signIn.email({
         email: email.trim(),
         password,
       });
 
       if (error) {
+        // Pending / rejected seller হলে Backend hook থেকে মেসেজ আসবে
         toast.error(error.message || "Invalid email or password");
         return;
       }
 
+      const role = data?.user?.role || "buy";
+
       toast.success("Logged in successfully!");
-      router.push("/");
+
+      if (role === "admin" || role === "sell") {
+        router.push("/dashboard");
+      } else {
+        router.push("/products");
+      }
       router.refresh();
     } catch {
       toast.error("Failed to sign in. Please try again.");
@@ -48,7 +56,7 @@ export default function LoginPage() {
     <main className="w-full bg-white py-8 sm:py-10">
       {/* Central Container: 6-finger Left & Right Gap */}
       <div className="mx-auto w-full max-w-[1580px] px-4 sm:px-6 lg:px-8">
-        
+
         {/* Top Centered Brand Logo - Bigger */}
         <div className="mb-8 flex items-center justify-center sm:mb-10">
           <Link href="/" className="inline-flex items-center gap-3">
@@ -70,7 +78,7 @@ export default function LoginPage() {
         {/* Main Login Card */}
         <div className="mx-auto max-w-5xl overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-[0_4px_24px_rgba(15,23,42,0.04)]">
           <div className="grid grid-cols-1 lg:grid-cols-2">
-            
+
             {/* Left Side: Welcome + Illustration */}
             <div className="flex flex-col items-center justify-center border-b border-slate-200 px-6 py-10 text-center sm:px-10 sm:py-12 lg:border-b-0 lg:border-r lg:px-12 lg:py-14">
               <h1 className="text-4xl font-black tracking-tight text-[#0b132b] sm:text-5xl lg:text-[54px]">
