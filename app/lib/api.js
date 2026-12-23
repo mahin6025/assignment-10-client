@@ -87,11 +87,11 @@ export const productApi = {
 
 // ===================== ORDERS =====================
 export const orderApi = {
-  // Buyer: Buy Now
-  create: (listingId) =>
+  // Buyer: Buy Now (with quantity)
+  create: (listingId, quantity = 1) =>
     request("/orders", {
       method: "POST",
-      body: JSON.stringify({ listingId }),
+      body: JSON.stringify({ listingId, quantity }),
       requireAuth: true,
     }),
 

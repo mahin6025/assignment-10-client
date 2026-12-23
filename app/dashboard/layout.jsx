@@ -1,12 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useSession } from "@/app/lib/auth-client";
 import DashboardSidebar from "@/app/components/dashboard/DashboardSidebar";
 
-export default function DashboardLayout({ children }) {
+function DashboardLayoutContent({ children }) {
   const router = useRouter();
   const pathname = usePathname();
   const { data: session, isPending, refetch } = useSession();
@@ -18,7 +18,7 @@ export default function DashboardLayout({ children }) {
   const user = session?.user;
   const role = user?.role || "buyer";
 
-  // 🔄 পেজ/রুট বদলালে সেশন ফ্রেশ করার চেষ্টা (ক্যাশ বাইপাস)
+  // পেজ/রুট বদলালে সেশন ফ্রেশ করার চেষ্টা (ক্যাশ বাইপাস)
   useEffect(() => {
     if (isPending || !user) return;
     if (refreshedForPath.current === pathname) return;
@@ -171,5 +171,19 @@ export default function DashboardLayout({ children }) {
         </div>
       )}
     </div>
+  );
+}
+
+export default function DashboardLayout({ children }) {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex min-h-[70vh] items-center justify-center">
+          <div className="h-10 w-10 animate-spin rounded-full border-4 border-[#157a47] border-t-transparent" />
+        </div>
+      }
+    >
+      <DashboardLayoutContent>{children}</DashboardLayoutContent>
+    </Suspense>
   );
 }

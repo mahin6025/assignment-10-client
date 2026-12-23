@@ -26,6 +26,7 @@ export default function CreateListingPage() {
     category: "",
     condition: "Used",
     price: "",
+    quantity: "1", // 👈 নতুন
     location: "",
     image: "",
   });
@@ -47,7 +48,6 @@ export default function CreateListingPage() {
             category: prev.category || list[0].name,
           }));
         } else {
-          // API খালি দিলে fallback
           setCategories(FALLBACK_CATEGORIES);
           setForm((prev) => ({
             ...prev,
@@ -84,6 +84,10 @@ export default function CreateListingPage() {
       toast.error("Please enter a valid price");
       return;
     }
+    if (!form.quantity || Number(form.quantity) < 1) {
+      toast.error("Quantity must be at least 1");
+      return;
+    }
     if (!form.category) {
       toast.error("Please select a category");
       return;
@@ -97,6 +101,7 @@ export default function CreateListingPage() {
         category: form.category,
         condition: form.condition,
         price: Number(form.price),
+        quantity: Number(form.quantity), // 👈 স্টকে পাঠানো হলো
         location: form.location.trim(),
         image: form.image.trim(),
       });
@@ -116,7 +121,7 @@ export default function CreateListingPage() {
     <div>
       <div className="mb-5">
         <Link
-          href="/dashboard/seller"
+          href="/dashboard/seller/listings"
           className="text-sm font-bold text-[#157a47] hover:underline"
         >
           ← Back to My Listings
@@ -220,7 +225,25 @@ export default function CreateListingPage() {
             />
           </div>
 
+          {/* 👇 নতুন Quantity ইনপুট */}
           <div>
+            <label className="mb-1.5 block text-sm font-bold text-slate-800">
+              Quantity (Stock)
+            </label>
+            <input
+              type="number"
+              name="quantity"
+              min="1"
+              step="1"
+              value={form.quantity}
+              onChange={handleChange}
+              placeholder="1"
+              required
+              className="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm outline-none focus:border-[#157a47] focus:ring-2 focus:ring-[#157a47]/20"
+            />
+          </div>
+
+          <div className="sm:col-span-2">
             <label className="mb-1.5 block text-sm font-bold text-slate-800">
               Seller Location
             </label>

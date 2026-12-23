@@ -6,7 +6,14 @@ import { toast } from "sonner";
 import { productApi, unwrapList } from "@/app/lib/api";
 import StatusBadge from "@/app/components/dashboard/StatusBadge";
 
-const FILTERS = ["all", "pending", "active", "rejected", "sold"];
+const FILTERS = ["all", "pending", "approved", "rejected", "sold", "deleted"];
+
+// পুরোনো "active" ডাটাকে "approved" হিসেবে দেখাবে
+function normalizeStatus(status) {
+  const s = (status || "pending").toLowerCase();
+  if (s === "active") return "approved";
+  return s;
+}
 
 export default function AdminListingsPage() {
   const [listings, setListings] = useState([]);
@@ -30,10 +37,18 @@ export default function AdminListingsPage() {
     loadListings();
   }, []);
 
-  const handleAction = async (id, fn, successMsg) => {
+  const handleAction = async (id, fn, successMsg, newStatus) => {
     try {
       await fn(id);
       toast.success(successMsg);
+
+      // UI-তে সাথে সাথে স্ট্যাটাস আপডেট (বাটন সরে গিয়ে টেক্সট আসবে)
+      setListings((prev) =>
+        prev.map((item) =>
+          item._id === id ? { ...item, status: newStatus } : item
+        )
+      );
+
       loadListings();
     } catch (err) {
       toast.error(err.message || "Action failed");
@@ -42,14 +57,16 @@ export default function AdminListingsPage() {
 
   const filtered = useMemo(() => {
     return listings.filter((item) => {
-      const statusOk =
-        filter === "all" || (item.status || "active").toLowerCase() === filter;
+      const status = normalizeStatus(item.status);
+      const statusOk = filter === "all" || status === filter;
+
       const q = search.trim().toLowerCase();
       const textOk =
         !q ||
         (item.title || item.name || "").toLowerCase().includes(q) ||
         (item.category || "").toLowerCase().includes(q) ||
         (item.sellerEmail || "").toLowerCase().includes(q);
+
       return statusOk && textOk;
     });
   }, [listings, filter, search]);
@@ -107,7 +124,25 @@ export default function AdminListingsPage() {
       ) : (
         <div className="space-y-4">
           {filtered.map((p) => {
-            const status = (p.status || "active").toLowerCase();
+            const status = normalizeStatus(p.status);
+            const stock =
+              typeof p.quantity === "number"
+                ? p.quantity
+                : status === "sold"
+                ? 0
+                : 1;
+
+            // এই তিনটি স্ট্যাটাসে ডান পাশের সব বাটন লুকিয়ে শুধু টেক্সট দেখাবে
+            const isFinalStatus =
+              status === "approved" ||
+              status === "rejected" ||
+              status === "deleted";
+
+            const canApprove = status === "pending";
+            const canReject = status === "pending";
+            const canDelete = status === "pending" || status === "sold";
+            const canFeature = status === "sold";
+
             return (
               <div
                 key={p._id}
@@ -134,68 +169,110 @@ export default function AdminListingsPage() {
                   </div>
                   <p className="mt-1 text-xs text-slate-500">
                     {p.category || "General"} • {p.condition || "Used"} • $
-                    {Number(p.price || 0).toFixed(2)} • Views: {p.views || 0}
+                    {Number(p.price || 0).toFixed(2)} • Stock: {stock} • Views:{" "}
+                    {p.views || 0}
                   </p>
                   <p className="mt-0.5 text-xs text-slate-500">
                     Seller: {p.sellerName || "—"} ({p.sellerEmail || "—"})
                   </p>
                 </div>
 
-                <div className="flex flex-wrap gap-2 sm:justify-end">
-                  {status !== "active" && (
-                    <button
-                      type="button"
-                      onClick={() =>
-                        handleAction(p._id, productApi.approve, "Listing approved")
-                      }
-                      className="rounded-lg bg-[#157a47] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#11633a]"
+                {/* ডান পাশের একশন এরিয়া */}
+                <div className="flex flex-wrap items-center gap-2 sm:justify-end">
+                  {isFinalStatus ? (
+                    // ✅ Approved / Rejected / Deleted হলে শুধু স্ট্যাটাস টেক্সট দেখাবে
+                    <span
+                      className={`rounded-lg px-3 py-1.5 text-xs font-bold uppercase ${
+                        status === "approved"
+                          ? "bg-emerald-50 text-emerald-700"
+                          : status === "rejected"
+                          ? "bg-amber-50 text-amber-700"
+                          : "bg-red-50 text-red-700"
+                      }`}
                     >
-                      Approve
-                    </button>
+                      {status}
+                    </span>
+                  ) : (
+                    // ⏳ Pending (বা Sold) হলে বাটনগুলো দেখাবে
+                    <>
+                      {canApprove && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            handleAction(
+                              p._id,
+                              productApi.approve,
+                              "Listing approved",
+                              "approved"
+                            )
+                          }
+                          className="rounded-lg bg-[#157a47] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#11633a]"
+                        >
+                          Approve
+                        </button>
+                      )}
+
+                      {canReject && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            handleAction(
+                              p._id,
+                              productApi.reject,
+                              "Listing rejected",
+                              "rejected"
+                            )
+                          }
+                          className="rounded-lg border border-amber-300 px-3 py-1.5 text-xs font-bold text-amber-700 hover:bg-amber-50"
+                        >
+                          Reject
+                        </button>
+                      )}
+
+                      {canFeature && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            handleAction(
+                              p._id,
+                              productApi.toggleFeature,
+                              p.featured
+                                ? "Removed from featured"
+                                : "Marked as featured",
+                              status
+                            )
+                          }
+                          className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-bold text-slate-700 hover:border-[#157a47]"
+                        >
+                          {p.featured ? "Unfeature" : "Feature"}
+                        </button>
+                      )}
+
+                      <Link
+                        href={`/products/${p._id}`}
+                        className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-bold text-slate-700 hover:border-[#157a47]"
+                      >
+                        View
+                      </Link>
+
+                      {canDelete && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            handleAction(
+                              p._id,
+                              productApi.remove,
+                              "Listing deleted",
+                              "deleted"
+                            )
+                          }
+                          className="rounded-lg border border-red-300 px-3 py-1.5 text-xs font-bold text-red-600 hover:bg-red-50"
+                        >
+                          Delete
+                        </button>
+                      )}
+                    </>
                   )}
-
-                  {status !== "rejected" && (
-                    <button
-                      type="button"
-                      onClick={() =>
-                        handleAction(p._id, productApi.reject, "Listing rejected")
-                      }
-                      className="rounded-lg border border-amber-300 px-3 py-1.5 text-xs font-bold text-amber-700 hover:bg-amber-50"
-                    >
-                      Reject
-                    </button>
-                  )}
-
-                  <button
-                    type="button"
-                    onClick={() =>
-                      handleAction(
-                        p._id,
-                        productApi.toggleFeature,
-                        p.featured ? "Removed from featured" : "Marked as featured"
-                      )
-                    }
-                    className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-bold text-slate-700 hover:border-[#157a47]"
-                  >
-                    {p.featured ? "Unfeature" : "Feature"}
-                  </button>
-
-                  <Link
-                    href={`/products/${p._id}`}
-                    className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-bold text-slate-700 hover:border-[#157a47]"
-                  >
-                    View
-                  </Link>
-
-                  <button
-                    type="button"
-                    onClick={() =>
-                      handleAction(p._id, productApi.remove, "Listing deleted")
-                    }
-                    className="rounded-lg border border-red-300 px-3 py-1.5 text-xs font-bold text-red-600 hover:bg-red-50"
-                  >
-                    Delete
-                  </button>
                 </div>
               </div>
             );
