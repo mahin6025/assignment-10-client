@@ -38,7 +38,28 @@ export default function Navbar() {
   const user = session?.user;
   const role = user?.role || "buy";
 
-  // Click outside to close profile dropdown
+  // Role অনুযায়ী Dashboard ও Profile রুট
+  const dashboardHref =
+    role === "admin"
+      ? "/dashboard/admin"
+      : role === "sell"
+      ? "/dashboard/seller"
+      : "/dashboard/user";
+
+  const profileHref =
+    role === "admin"
+      ? "/dashboard/admin"
+      : role === "sell"
+      ? "/dashboard/seller/profile"
+      : "/dashboard/user/profile";
+
+  // রুট চেঞ্জ হলে ড্রপডাউন ও মোবাইল মেনু বন্ধ হবে
+  useEffect(() => {
+    setProfileOpen(false);
+    setMenuOpen(false);
+  }, [pathname]);
+
+  // বাইরে ক্লিক করলে প্রোফাইল ড্রপডাউন বন্ধ হবে
   useEffect(() => {
     function handleClickOutside(event) {
       if (profileRef.current && !profileRef.current.contains(event.target)) {
@@ -167,7 +188,7 @@ export default function Navbar() {
 
                 {/* Profile Dropdown */}
                 {profileOpen && (
-                  <div className="absolute right-0 z-50 mt-2 w-64 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl">
+                  <div className="absolute right-0 z-[60] mt-2 w-64 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl">
                     {/* User Info */}
                     <div className="border-b border-slate-100 px-3 py-2.5">
                       <div className="flex items-center justify-between gap-2">
@@ -185,12 +206,19 @@ export default function Navbar() {
                       <p className="truncate text-xs text-slate-500">
                         {user.email}
                       </p>
+
+                      {/* Seller pending status hint */}
+                      {role === "sell" && user.approvalStatus !== "approved" && (
+                        <span className="mt-1.5 inline-flex rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold uppercase text-amber-700">
+                          {user.approvalStatus || "pending"}
+                        </span>
+                      )}
                     </div>
 
                     {/* Links */}
                     <div className="py-1">
                       <Link
-                        href="/dashboard"
+                        href={dashboardHref}
                         onClick={() => setProfileOpen(false)}
                         className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 hover:text-[#157a47]"
                       >
@@ -211,7 +239,7 @@ export default function Navbar() {
                       </Link>
 
                       <Link
-                        href="/profile"
+                        href={profileHref}
                         onClick={() => setProfileOpen(false)}
                         className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 hover:text-[#157a47]"
                       >
@@ -360,7 +388,7 @@ export default function Navbar() {
                   </div>
 
                   <Link
-                    href="/dashboard"
+                    href={dashboardHref}
                     onClick={() => setMenuOpen(false)}
                     className="w-full rounded-lg bg-[#157a47] px-4 py-2.5 text-center text-sm font-semibold text-white"
                   >
@@ -368,7 +396,7 @@ export default function Navbar() {
                   </Link>
 
                   <Link
-                    href="/profile"
+                    href={profileHref}
                     onClick={() => setMenuOpen(false)}
                     className="w-full rounded-lg border border-slate-300 px-4 py-2.5 text-center text-sm font-semibold text-slate-800"
                   >

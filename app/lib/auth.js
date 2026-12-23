@@ -206,13 +206,15 @@ export const auth = betterAuth({
     }),
   },
 
-  plugins: [
-    jwt({
-      definePayload: ({ user }) => ({
-        role: user.role || "buy",
-        approvalStatus: user.approvalStatus || "pending",
-        premium: Boolean(user.premium),
-      }),
+ plugins: [
+  jwt({
+    definePayload: ({ user }) => ({
+      role: user.role || "buy",
+      approvalStatus: user.approvalStatus || "pending",
+      premium: Boolean(user.premium),
+      email: user.email,
+      name: user.name,
     }),
-  ],
+  }),
+],
 });
