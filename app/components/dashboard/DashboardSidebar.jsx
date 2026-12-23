@@ -56,7 +56,7 @@ export default function DashboardSidebar({ role, open, onClose }) {
       >
         <div className="mb-4 flex items-center justify-between lg:mb-6">
           <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
-            {role === "admin" ? "Admin Panel" : role === "sell" ? "Seller Panel" : "My Account"}
+            {role === "admin" ? "Admin Panel" : role === "seller" ? "Seller Panel" : "My Account"}
           </span>
           <button
             type="button"

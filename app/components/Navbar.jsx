@@ -17,13 +17,13 @@ const navLinks = [
 
 function roleLabel(role) {
   if (role === "admin") return "Admin";
-  if (role === "sell") return "Seller";
+  if (role === "seller") return "Seller";
   return "Buyer";
 }
 
 function roleBadgeClass(role) {
   if (role === "admin") return "bg-slate-900 text-white";
-  if (role === "sell") return "bg-[#157a47] text-white";
+  if (role === "seller") return "bg-[#157a47] text-white";
   return "bg-[#eaf5eb] text-[#157a47]";
 }
 
@@ -36,20 +36,20 @@ export default function Navbar() {
 
   const { data: session, isPending } = useSession();
   const user = session?.user;
-  const role = user?.role || "buy";
+  const role = user?.role || "buyer";
 
   // Role অনুযায়ী Dashboard ও Profile রুট
   const dashboardHref =
     role === "admin"
       ? "/dashboard/admin"
-      : role === "sell"
+      : role === "seller"
       ? "/dashboard/seller"
       : "/dashboard/user";
 
   const profileHref =
     role === "admin"
       ? "/dashboard/admin"
-      : role === "sell"
+      : role === "seller"
       ? "/dashboard/seller/profile"
       : "/dashboard/user/profile";
 
@@ -208,7 +208,7 @@ export default function Navbar() {
                       </p>
 
                       {/* Seller pending status hint */}
-                      {role === "sell" && user.approvalStatus !== "approved" && (
+                      {role === "seller" && user.approvalStatus !== "approved" && (
                         <span className="mt-1.5 inline-flex rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold uppercase text-amber-700">
                           {user.approvalStatus || "pending"}
                         </span>

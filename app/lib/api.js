@@ -50,16 +50,39 @@ export function unwrapData(res) {
   return res;
 }
 
+// ===================== PRODUCTS =====================
 export const productApi = {
   getAll: () => request("/products"),
   getById: (id) => request(`/products/${id}`),
   create: (payload) =>
-    request("/products", { method: "POST", body: JSON.stringify(payload), requireAuth: true }),
+    request("/products", {
+      method: "POST",
+      body: JSON.stringify(payload),
+      requireAuth: true,
+    }),
   update: (id, payload) =>
-    request(`/products/${id}`, { method: "PUT", body: JSON.stringify(payload), requireAuth: true }),
-  remove: (id) => request(`/products/${id}`, { method: "DELETE", requireAuth: true }),
+    request(`/products/${id}`, {
+      method: "PUT",
+      body: JSON.stringify(payload),
+      requireAuth: true,
+    }),
+  remove: (id) =>
+    request(`/products/${id}`, { method: "DELETE", requireAuth: true }),
+
+  // Seller
+  myListings: () => request("/products/seller/my", { requireAuth: true }),
+
+  // Admin moderation
+  adminAll: () => request("/products/admin/all", { requireAuth: true }),
+  approve: (id) =>
+    request(`/products/${id}/approve`, { method: "PATCH", requireAuth: true }),
+  reject: (id) =>
+    request(`/products/${id}/reject`, { method: "PATCH", requireAuth: true }),
+  toggleFeature: (id) =>
+    request(`/products/${id}/feature`, { method: "PATCH", requireAuth: true }),
 };
 
+// ===================== ORDERS =====================
 export const orderApi = {
   myOrders: () => request("/orders/my-orders", { requireAuth: true }),
   getById: (id) => request(`/orders/${id}`, { requireAuth: true }),
@@ -67,16 +90,23 @@ export const orderApi = {
     request(`/orders/${id}/deliver`, { method: "PATCH", requireAuth: true }),
 };
 
+// ===================== REVIEWS =====================
 export const reviewApi = {
   myReviews: () => request("/reviews/my-reviews", { requireAuth: true }),
   create: (payload) =>
-    request("/reviews", { method: "POST", body: JSON.stringify(payload), requireAuth: true }),
+    request("/reviews", {
+      method: "POST",
+      body: JSON.stringify(payload),
+      requireAuth: true,
+    }),
 };
 
+// ===================== WISHLIST =====================
 export const wishlistApi = {
   my: () => request("/wishlists/my", { requireAuth: true }),
 };
 
+// ===================== USERS =====================
 export const userApi = {
   becomeSeller: (payload) =>
     request("/users/become-seller", {
@@ -84,4 +114,54 @@ export const userApi = {
       body: JSON.stringify(payload),
       requireAuth: true,
     }),
+};
+
+// ===================== CATEGORIES =====================
+export const categoryApi = {
+  getAll: () => request("/categories"),
+  create: (payload) =>
+    request("/categories", {
+      method: "POST",
+      body: JSON.stringify(payload),
+      requireAuth: true,
+    }),
+  update: (id, payload) =>
+    request(`/categories/${id}`, {
+      method: "PUT",
+      body: JSON.stringify(payload),
+      requireAuth: true,
+    }),
+  remove: (id) =>
+    request(`/categories/${id}`, { method: "DELETE", requireAuth: true }),
+};
+
+// ===================== ADMIN =====================
+export const adminApi = {
+  // Stats / Overview
+  stats: () => request("/stats/admin", { requireAuth: true }),
+
+  // Users
+  users: (search = "") =>
+    request(
+      `/users${search ? `?search=${encodeURIComponent(search)}` : ""}`,
+      { requireAuth: true }
+    ),
+  banUser: (id) =>
+    request(`/users/${id}/ban`, { method: "PATCH", requireAuth: true }),
+  unbanUser: (id) =>
+    request(`/users/${id}/unban`, { method: "PATCH", requireAuth: true }),
+  promoteUser: (id) =>
+    request(`/users/${id}/promote`, { method: "PATCH", requireAuth: true }),
+
+  // Sellers
+  pendingSellers: () =>
+    request("/users/pending-sellers", { requireAuth: true }),
+  sellers: (status = "all") =>
+    request(`/users/sellers?status=${encodeURIComponent(status)}`, {
+      requireAuth: true,
+    }),
+  approveSeller: (id) =>
+    request(`/users/${id}/approve`, { method: "PATCH", requireAuth: true }),
+  rejectSeller: (id) =>
+    request(`/users/${id}/reject`, { method: "PATCH", requireAuth: true }),
 };

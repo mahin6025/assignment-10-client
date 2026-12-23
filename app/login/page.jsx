@@ -35,11 +35,11 @@ export default function LoginPage() {
         return;
       }
 
-      const role = data?.user?.role || "buy";
+      const role = data?.user?.role || "buyer";
 
       toast.success("Logged in successfully!");
 
-      if (role === "admin" || role === "sell") {
+      if (role === "admin" || role === "seller") {
         router.push("/dashboard");
       } else {
         router.push("/products");

@@ -13,7 +13,7 @@ export default function DashboardLayout({ children }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   const user = session?.user;
-  const role = user?.role || "buy";
+  const role = user?.role || "buyer";
 
   useEffect(() => {
     if (isPending) return;
@@ -26,15 +26,15 @@ export default function DashboardLayout({ children }) {
     // /dashboard বা /dashboard/ এ এলে রোল অনুযায়ী রিডাইরেক্ট
     if (pathname === "/dashboard" || pathname === "/dashboard/") {
       if (role === "admin") router.replace("/dashboard/admin");
-      else if (role === "sell") router.replace("/dashboard/seller");
+      else if (role === "seller") router.replace("/dashboard/seller");
       else router.replace("/dashboard/user");
       return;
     }
 
     // Role-path guard
-    if (role === "buy" && !pathname.startsWith("/dashboard/user")) {
+    if (role === "buyer" && !pathname.startsWith("/dashboard/user")) {
       router.replace("/dashboard/user");
-    } else if (role === "sell" && !pathname.startsWith("/dashboard/seller")) {
+    } else if (role === "seller" && !pathname.startsWith("/dashboard/seller")) {
       router.replace("/dashboard/seller");
     } else if (role === "admin" && !pathname.startsWith("/dashboard/admin")) {
       router.replace("/dashboard/admin");
@@ -43,7 +43,7 @@ export default function DashboardLayout({ children }) {
 
   const isAuthLoading = isPending || !user;
   const isSellerBlocked =
-    Boolean(user) && role === "sell" && user.approvalStatus !== "approved";
+    Boolean(user) && role === "seller" && user.approvalStatus !== "approved";
   const isBlocked = isAuthLoading || isSellerBlocked;
   const isRejected = user?.approvalStatus === "rejected";
 

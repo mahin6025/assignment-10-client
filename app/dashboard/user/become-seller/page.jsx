@@ -21,7 +21,7 @@ export default function BecomeSellerPage() {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    if (user?.role === "sell") {
+    if (user?.role === "seller") {
       router.replace("/dashboard/seller");
     }
   }, [user, router]);

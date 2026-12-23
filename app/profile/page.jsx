@@ -7,7 +7,7 @@ import { useSession, authClient } from "@/app/lib/auth-client";
 
 function roleLabel(role) {
   if (role === "admin") return "Admin";
-  if (role === "sell") return "Seller";
+  if (role === "seller") return "Seller";
   return "Buyer";
 }
 
@@ -66,7 +66,7 @@ export default function ProfileSettingsPage() {
     return <div className="min-h-[60vh]" />;
   }
 
-  const role = user.role || "buy";
+  const role = user.role || "buyer";
 
   return (
     <main className="w-full bg-slate-50/60 py-10 sm:py-14">
@@ -89,7 +89,7 @@ export default function ProfileSettingsPage() {
                 </p>
               </div>
 
-              {role === "sell" && (
+              {role === "seller" && (
                 <span className={`rounded-full px-3 py-1 text-xs font-bold uppercase ${
                   user.approvalStatus === "approved"
                     ? "bg-emerald-100 text-emerald-700"

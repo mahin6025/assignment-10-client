@@ -16,7 +16,7 @@ export default function RegisterPage() {
     password: "",
     image: "",
   });
-  const [role, setRole] = useState("buy");
+  const [role, setRole] = useState("buyer");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
 
@@ -55,7 +55,7 @@ export default function RegisterPage() {
       const assignedRole = data?.user?.role || role;
 
       // Seller: admin approval ছাড়া লগইন হবে না
-      if (assignedRole === "sell") {
+      if (assignedRole === "seller") {
         toast.success(
           "Seller account created! Please wait for admin approval before logging in."
         );
@@ -289,21 +289,21 @@ export default function RegisterPage() {
                     {/* Buy Option */}
                     <button
                       type="button"
-                      onClick={() => setRole("buy")}
+                      onClick={() => setRole("buyer")}
                       className={`flex items-center gap-3 rounded-xl border px-4 py-3 text-left transition ${
-                        role === "buy"
+                        role === "buyer"
                           ? "border-[#157a47] bg-[#f2faf3]"
                           : "border-slate-300 bg-white hover:bg-slate-50"
                       }`}
                     >
                       <span
                         className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 ${
-                          role === "buy"
+                          role === "buyer"
                             ? "border-[#157a47]"
                             : "border-slate-400"
                         }`}
                       >
-                        {role === "buy" && (
+                        {role === "buyer" && (
                           <span className="h-2.5 w-2.5 rounded-full bg-[#157a47]" />
                         )}
                       </span>
@@ -311,7 +311,7 @@ export default function RegisterPage() {
                       <span className="flex flex-1 flex-col items-center justify-center gap-0.5">
                         <svg
                           className={`h-5 w-5 ${
-                            role === "buy" ? "text-[#157a47]" : "text-slate-600"
+                            role === "buyer" ? "text-[#157a47]" : "text-slate-600"
                           }`}
                           fill="none"
                           viewBox="0 0 24 24"
@@ -326,7 +326,7 @@ export default function RegisterPage() {
                         </svg>
                         <span
                           className={`text-xs font-bold ${
-                            role === "buy" ? "text-[#157a47]" : "text-slate-800"
+                            role === "buyer" ? "text-[#157a47]" : "text-slate-800"
                           }`}
                         >
                           Buy
@@ -337,21 +337,21 @@ export default function RegisterPage() {
                     {/* Sell Option */}
                     <button
                       type="button"
-                      onClick={() => setRole("sell")}
+                      onClick={() => setRole("seller")}
                       className={`flex items-center gap-3 rounded-xl border px-4 py-3 text-left transition ${
-                        role === "sell"
+                        role === "seller"
                           ? "border-[#157a47] bg-[#f2faf3]"
                           : "border-slate-300 bg-white hover:bg-slate-50"
                       }`}
                     >
                       <span
                         className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 ${
-                          role === "sell"
+                          role === "seller"
                             ? "border-[#157a47]"
                             : "border-slate-400"
                         }`}
                       >
-                        {role === "sell" && (
+                        {role === "seller" && (
                           <span className="h-2.5 w-2.5 rounded-full bg-[#157a47]" />
                         )}
                       </span>
@@ -359,7 +359,7 @@ export default function RegisterPage() {
                       <span className="flex flex-1 flex-col items-center justify-center gap-0.5">
                         <svg
                           className={`h-5 w-5 ${
-                            role === "sell" ? "text-[#157a47]" : "text-slate-600"
+                            role === "seller" ? "text-[#157a47]" : "text-slate-600"
                           }`}
                           fill="none"
                           viewBox="0 0 24 24"
@@ -374,7 +374,7 @@ export default function RegisterPage() {
                         </svg>
                         <span
                           className={`text-xs font-bold ${
-                            role === "sell" ? "text-[#157a47]" : "text-slate-800"
+                            role === "seller" ? "text-[#157a47]" : "text-slate-800"
                           }`}
                         >
                           Sell

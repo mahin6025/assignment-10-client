@@ -17,9 +17,9 @@ export default function DashboardRedirectPage() {
       return;
     }
 
-    const role = user.role || "buy";
+    const role = user.role || "buyer";
     if (role === "admin") router.replace("/dashboard/admin");
-    else if (role === "sell") router.replace("/dashboard/seller");
+    else if (role === "seller") router.replace("/dashboard/seller");
     else router.replace("/dashboard/user");
   }, [isPending, session, router]);
 

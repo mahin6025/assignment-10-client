@@ -129,7 +129,7 @@ export const auth = betterAuth({
       role: {
         type: "string",
         required: false,
-        defaultValue: "buy",
+        defaultValue: "buyer",
         returned: true,
       },
       premium: {
@@ -153,15 +153,15 @@ export const auth = betterAuth({
     user: {
       create: {
         before: async (user) => {
-          const allowedRoles = ["buy", "sell"];
-          const safeRole = allowedRoles.includes(user.role) ? user.role : "buy";
+          const allowedRoles = ["buyer", "seller"];
+          const safeRole = allowedRoles.includes(user.role) ? user.role : "buyer";
 
           return {
             data: {
               ...user,
               role: safeRole,
               premium: false,
-              approvalStatus: safeRole === "sell" ? "pending" : "approved",
+              approvalStatus: safeRole === "seller" ? "pending" : "approved",
             },
           };
         },
@@ -195,7 +195,7 @@ export const auth = betterAuth({
 
         if (
           userDoc &&
-          userDoc.role === "sell" &&
+          userDoc.role === "seller" &&
           userDoc.approvalStatus !== "approved"
         ) {
           throw new APIError("FORBIDDEN", {
@@ -209,7 +209,7 @@ export const auth = betterAuth({
  plugins: [
   jwt({
     definePayload: ({ user }) => ({
-      role: user.role || "buy",
+      role: user.role || "buyer",
       approvalStatus: user.approvalStatus || "pending",
       premium: Boolean(user.premium),
       email: user.email,
