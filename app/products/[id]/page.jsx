@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { productApi, reviewApi, orderApi, unwrapData, unwrapList } from "@/app/lib/api";
+import { productApi, reviewApi, unwrapData, unwrapList } from "@/app/lib/api";
 import { useSession } from "@/app/lib/auth-client";
 import StatusBadge from "@/app/components/dashboard/StatusBadge";
 
@@ -44,7 +44,6 @@ function ProductDetailsContent() {
   const [product, setProduct] = useState(null);
   const [reviews, setReviews] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [buying, setBuying] = useState(false);
   const [buyQty, setBuyQty] = useState(1);
 
   useEffect(() => {
@@ -87,7 +86,8 @@ function ProductDetailsContent() {
     };
   }, [id, router]);
 
-  const handlePurchase = async () => {
+  // ✅ Purchase ক্লিক করলে সরাসরি অর্ডার না করে Checkout পেজে নিয়ে যাবে
+  const handlePurchase = () => {
     if (!product) return;
 
     if (!user) {
@@ -96,7 +96,7 @@ function ProductDetailsContent() {
       return;
     }
 
-    const status = (product.status || "active").toLowerCase();
+    const status = (product.status || "approved").toLowerCase();
     const availableQty =
       typeof product.quantity === "number"
         ? product.quantity
@@ -108,10 +108,13 @@ function ProductDetailsContent() {
       toast.error("This item is out of stock.");
       return;
     }
-    if (status === "pending" || status === "rejected") {
+
+    // শুধু approved / active (বা পুরোনো status-বিহীন) প্রোডাক্ট কিনতে পারবে
+    if (!["approved", "active"].includes(status)) {
       toast.error("This listing is not available for purchase yet.");
       return;
     }
+
     if (buyQty < 1 || buyQty > availableQty) {
       toast.error(`Please choose a quantity between 1 and ${availableQty}`);
       return;
@@ -123,34 +126,7 @@ function ProductDetailsContent() {
       return;
     }
 
-    setBuying(true);
-    try {
-      await orderApi.create(product._id, buyQty);
-      toast.success(
-        buyQty > 1
-          ? `${buyQty} items purchased successfully!`
-          : "Order placed successfully!"
-      );
-
-      const remaining = availableQty - buyQty;
-      setProduct((prev) => ({
-        ...prev,
-        quantity: remaining,
-        status: remaining <= 0 ? "sold" : prev.status,
-      }));
-
-      const role = user?.role || "buyer";
-      const redirectUrl =
-        role === "seller" ? "/dashboard/seller/purchases" : "/dashboard/user/orders";
-
-      setTimeout(() => {
-        router.push(redirectUrl);
-      }, 800);
-    } catch (err) {
-      toast.error(err.message || "Could not place order");
-    } finally {
-      setBuying(false);
-    }
+    router.push(`/checkout?listingId=${product._id}&quantity=${buyQty}`);
   };
 
   if (loading) return <LoadingSkeleton />;
@@ -164,7 +140,7 @@ function ProductDetailsContent() {
   const condition = product.condition || "Used";
   const location = product.location || "Location not specified";
   const image = product.image || product.imageUrl || "/banner.png";
-  const status = (product.status || "active").toLowerCase();
+  const status = (product.status || "approved").toLowerCase();
   const availableQty =
     typeof product.quantity === "number"
       ? product.quantity
@@ -172,6 +148,9 @@ function ProductDetailsContent() {
       ? 0
       : 1;
   const isSold = status === "sold" || availableQty <= 0;
+
+  // Purchasable state (approved / active / legacy)
+  const isPurchasable = ["approved", "active"].includes(status) && !isSold;
 
   return (
     <main className="w-full bg-slate-50/60 py-8 sm:py-12">
@@ -279,7 +258,7 @@ function ProductDetailsContent() {
               </div>
 
               {/* Quantity Selector + Total */}
-              {!isSold && (
+              {isPurchasable && (
                 <div className="mt-6 flex flex-col gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:flex-row sm:items-center sm:justify-between">
                   <div className="flex items-center gap-3">
                     <label className="text-sm font-bold text-slate-800">
@@ -316,17 +295,17 @@ function ProductDetailsContent() {
                 <button
                   type="button"
                   onClick={handlePurchase}
-                  disabled={buying || isSold}
+                  disabled={!isPurchasable}
                   className={`inline-flex w-full items-center justify-center gap-2 rounded-xl px-6 py-4 text-base font-bold text-white shadow-sm transition ${
-                    isSold
+                    !isPurchasable
                       ? "cursor-not-allowed bg-slate-400"
                       : "bg-[#157a47] hover:bg-[#11633a] disabled:opacity-60"
                   }`}
                 >
                   {isSold ? (
                     "Sold Out"
-                  ) : buying ? (
-                    "Processing Purchase..."
+                  ) : !isPurchasable ? (
+                    "Not Available"
                   ) : (
                     <>
                       <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.2}>
