@@ -22,7 +22,7 @@ function roleLabel(role) {
 }
 
 function roleBadgeClass(role) {
-  if (role === "admin") return "bg-slate-900 text-white";
+  if (role === "admin") return "bg-[#0b132b] text-white";
   if (role === "seller") return "bg-[#157a47] text-white";
   return "bg-[#eaf5eb] text-[#157a47]";
 }
@@ -36,9 +36,17 @@ export default function Navbar() {
 
   const { data: session, isPending } = useSession();
   const user = session?.user;
-  const role = user?.role || "buyer";
 
-  // Role অনুযায়ী Dashboard ও Profile রুট
+  // ✅ Role Normalization (পুরোনো "sell"/"buy" ভ্যালু হ্যান্ডেল করে)
+  const rawRole = user?.role || "buyer";
+  const role =
+    rawRole === "sell"
+      ? "seller"
+      : rawRole === "buy"
+      ? "buyer"
+      : rawRole;
+
+  // ✅ Role অনুযায়ী Dashboard ও Profile রুট
   const dashboardHref =
     role === "admin"
       ? "/dashboard/admin"
@@ -48,7 +56,7 @@ export default function Navbar() {
 
   const profileHref =
     role === "admin"
-      ? "/dashboard/admin"
+      ? "/dashboard/admin/profile"   // 👈 Admin Profile পেজ (ফিক্স)
       : role === "seller"
       ? "/dashboard/seller/profile"
       : "/dashboard/user/profile";

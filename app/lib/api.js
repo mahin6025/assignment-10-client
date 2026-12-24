@@ -87,11 +87,11 @@ export const productApi = {
 
 // ===================== ORDERS =====================
 export const orderApi = {
-  // Buyer: Buy Now (with quantity)
-  create: (listingId, quantity = 1) =>
+  // Buyer: Buy Now (with quantity, optional extra payload)
+  create: (listingId, quantity = 1, extra = {}) =>
     request("/orders", {
       method: "POST",
-      body: JSON.stringify({ listingId, quantity }),
+      body: JSON.stringify({ listingId, quantity, ...extra }),
       requireAuth: true,
     }),
 
@@ -188,6 +188,14 @@ export const categoryApi = {
 export const adminApi = {
   // Stats / Overview
   stats: () => request("/stats/admin", { requireAuth: true }),
+
+  // 👇 Admin Profile Settings (নতুন যোগ করা)
+  updateProfile: (payload) =>
+    request("/users/admin-profile", {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+      requireAuth: true,
+    }),
 
   // Users
   users: (search = "") =>

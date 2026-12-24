@@ -35,6 +35,7 @@ function ProductListingContent() {
   const [search, setSearch] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [selectedCondition, setSelectedCondition] = useState("All");
+  const [sortByPrice, setSortByPrice] = useState("default"); // 👈 নতুন state
 
   // Sync category from URL (?category=Electronics)
   useEffect(() => {
@@ -89,9 +90,9 @@ function ProductListingContent() {
     return ["All", ...Array.from(set)];
   }, [products]);
 
-  // Filtered products
+  // Filtered + Sorted products
   const filteredProducts = useMemo(() => {
-    return products.filter((item) => {
+    const filtered = products.filter((item) => {
       const title = (item.title || item.name || "").toLowerCase();
       const desc = (item.description || "").toLowerCase();
       const location = (item.location || "").toLowerCase();
@@ -113,7 +114,22 @@ function ProductListingContent() {
 
       return matchesSearch && matchesCategory && matchesCondition;
     });
-  }, [products, search, selectedCategory, selectedCondition]);
+
+    // 👇 Price Sorting
+    if (sortByPrice === "low-to-high") {
+      return [...filtered].sort(
+        (a, b) => Number(a.price || 0) - Number(b.price || 0)
+      );
+    }
+
+    if (sortByPrice === "high-to-low") {
+      return [...filtered].sort(
+        (a, b) => Number(b.price || 0) - Number(a.price || 0)
+      );
+    }
+
+    return filtered;
+  }, [products, search, selectedCategory, selectedCondition, sortByPrice]);
 
   return (
     <main className="w-full bg-slate-50/60 py-8 sm:py-12">
@@ -144,9 +160,9 @@ function ProductListingContent() {
 
         {/* Search & Filter Bar */}
         <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-12">
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-12">
             {/* Search */}
-            <div className="relative md:col-span-6">
+            <div className="relative md:col-span-2 lg:col-span-3">
               <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-500">
                 <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-4.35-4.35m1.35-5.65a7 7 0 1 1-14 0 7 7 0 0 1 14 0z" />
@@ -162,7 +178,7 @@ function ProductListingContent() {
             </div>
 
             {/* Fixed 4 Categories Filter */}
-            <div className="md:col-span-3">
+            <div className="lg:col-span-3">
               <select
                 value={selectedCategory}
                 onChange={(e) => setSelectedCategory(e.target.value)}
@@ -178,7 +194,7 @@ function ProductListingContent() {
             </div>
 
             {/* Condition Filter */}
-            <div className="md:col-span-3">
+            <div className="lg:col-span-3">
               <select
                 value={selectedCondition}
                 onChange={(e) => setSelectedCondition(e.target.value)}
@@ -189,6 +205,19 @@ function ProductListingContent() {
                     {cond === "All" ? "All Conditions" : cond}
                   </option>
                 ))}
+              </select>
+            </div>
+
+            {/* 👇 Price Sort Filter */}
+            <div className="lg:col-span-3">
+              <select
+                value={sortByPrice}
+                onChange={(e) => setSortByPrice(e.target.value)}
+                className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-800 outline-none focus:border-[#157a47] focus:ring-2 focus:ring-[#157a47]/20"
+              >
+                <option value="default">Sort by Price</option>
+                <option value="low-to-high">Price: Low to High</option>
+                <option value="high-to-low">Price: High to Low</option>
               </select>
             </div>
           </div>
@@ -254,7 +283,7 @@ function ProductListingContent() {
                 product.description || "No description provided for this item.";
               const price =
                 product.price !== undefined && product.price !== ""
-                  ? `$${product.price}`
+                  ? `$${Number(product.price).toFixed(2)}`
                   : "Price N/A";
               const category = product.category || "General";
               const condition = product.condition || "Used";

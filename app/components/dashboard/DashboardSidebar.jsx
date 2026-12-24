@@ -28,6 +28,7 @@ const MENU = {
     { name: "Orders", href: "/dashboard/admin/orders" },
     { name: "Transactions", href: "/dashboard/admin/transactions" },
     { name: "Reviews", href: "/dashboard/admin/reviews" },
+     { name: "Profile", href: "/dashboard/admin/profile" },
   ],
 };
 

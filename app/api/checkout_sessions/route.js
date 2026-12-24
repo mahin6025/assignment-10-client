@@ -7,25 +7,45 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
 export async function POST(req) {
   try {
-    const body = await req.json();
+    const body = await req.json().catch(() => ({}));
     const { listingId, quantity: rawQty, customer } = body || {};
     const buyQty = Math.max(1, Math.floor(Number(rawQty) || 1));
 
-    if (!listingId) {
-      return NextResponse.json({ error: "listingId is required" }, { status: 400 });
+    if (!listingId || typeof listingId !== "string") {
+      return NextResponse.json(
+        { error: "Valid listingId is required" },
+        { status: 400 }
+      );
     }
 
     // ১. লগইন চেক
     const session = await auth.api.getSession({ headers: await headers() });
     const user = session?.user;
     if (!user) {
-      return NextResponse.json({ error: "Please log in to checkout" }, { status: 401 });
+      return NextResponse.json(
+        { error: "Please log in to checkout" },
+        { status: 401 }
+      );
     }
 
-    // ২. Express থেকে প্রোডাক্ট আনা (সার্ভার-টু-সার্ভার, CORS সমস্যা নেই)
-    const pRes = await fetch(`${API_URL}/products/${listingId}`, { cache: "no-store" });
+    // ✅ ২. শুধু Buyer রোল চেক (Seller / Admin পারবে না)
+    const userRole = String(user.role || "buyer").toLowerCase();
+    if (userRole !== "buyer") {
+      return NextResponse.json(
+        { error: "Only buyer accounts can purchase items." },
+        { status: 403 }
+      );
+    }
+
+    // ৩. Express থেকে প্রোডাক্ট আনা (সার্ভার-টু-সার্ভার, CORS সমস্যা নেই)
+    const pRes = await fetch(`${API_URL}/products/${listingId}`, {
+      cache: "no-store",
+    });
     if (!pRes.ok) {
-      return NextResponse.json({ error: "Listing not found" }, { status: 404 });
+      return NextResponse.json(
+        { error: "Listing not found" },
+        { status: 404 }
+      );
     }
     const product = await pRes.json();
 
@@ -38,20 +58,26 @@ export async function POST(req) {
         : 1;
 
     if (status === "sold" || availQty <= 0) {
-      return NextResponse.json({ error: "This item is out of stock" }, { status: 400 });
+      return NextResponse.json(
+        { error: "This item is out of stock" },
+        { status: 400 }
+      );
     }
-    if (product.status && !["approved", "active"].includes(status)) {
+
+    if (!["approved", "active"].includes(status)) {
       return NextResponse.json(
         { error: "This listing is not available for purchase" },
         { status: 400 }
       );
     }
+
     if (buyQty > availQty) {
       return NextResponse.json(
         { error: `Only ${availQty} item(s) in stock` },
         { status: 400 }
       );
     }
+
     if (String(product.sellerId) === String(user.id)) {
       return NextResponse.json(
         { error: "You cannot buy your own listing" },
@@ -59,13 +85,16 @@ export async function POST(req) {
       );
     }
 
-    // ৩. দাম সার্ভার-সাইডে হিসাব (সেন্টে)
+    // ৪. দাম সার্ভার-সাইডে হিসাব (সেন্টে)
     const unitAmount = Math.round(Number(product.price || 0) * 100);
     if (!unitAmount || unitAmount < 1) {
-      return NextResponse.json({ error: "Invalid product price" }, { status: 400 });
+      return NextResponse.json(
+        { error: "Invalid product price" },
+        { status: 400 }
+      );
     }
 
-    // ৪. কাস্টমার তথ্য
+    // ৫. কাস্টমার তথ্য ভ্যালিডেশন
     const buyerName = (customer?.name || user.name || "").trim();
     const buyerEmail = (customer?.email || user.email || "").trim();
     const buyerPhone = (customer?.phone || "").trim();
@@ -82,9 +111,9 @@ export async function POST(req) {
     const origin =
       headersList.get("origin") ||
       process.env.NEXT_PUBLIC_SITE_URL ||
-      "http://localhost:3000";
+      process.env.BETTER_AUTH_URL;
 
-    // ৫. Stripe Checkout Session (ডাইনামিক price_data)
+    // ৬. Stripe Checkout Session (ডাইনামিক price_data)
     const checkoutSession = await stripe.checkout.sessions.create({
       mode: "payment",
       line_items: [
@@ -115,7 +144,10 @@ export async function POST(req) {
       cancel_url: `${origin}/checkout?listingId=${listingId}&quantity=${buyQty}`,
     });
 
-    return NextResponse.json({ url: checkoutSession.url, sessionId: checkoutSession.id });
+    return NextResponse.json({
+      url: checkoutSession.url,
+      sessionId: checkoutSession.id,
+    });
   } catch (err) {
     console.error("Stripe session error:", err);
     return NextResponse.json(

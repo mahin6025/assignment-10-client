@@ -69,7 +69,7 @@ export default function Chatbot() {
     <>
       {isOpen && (
         <section className="fixed bottom-20 right-4 z-50 flex h-[min(520px,75vh)] w-[min(360px,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border bg-white shadow-xl">
-          <div className="flex items-center justify-between bg-slate-900 px-4 py-3 text-white">
+          <div className="flex items-center justify-between bg-[#0b132b] px-4 py-3 text-white">
             <div>
               <h3 className="font-semibold">Website Assistant</h3>
               <p className="text-xs text-slate-300">Ask us anything</p>
@@ -85,8 +85,8 @@ export default function Chatbot() {
                 key={index}
                 className={`max-w-[85%] whitespace-pre-wrap rounded-xl px-3 py-2 text-sm ${
                   message.role === "user"
-                    ? "ml-auto bg-blue-600 text-white"
-                    : "bg-slate-100 text-slate-800"
+                    ? "ml-auto bg-[#157a47] text-white"
+                    : "bg-[#eaf5eb] text-[#0b132b]"
                 }`}
               >
                 {message.content}
@@ -106,12 +106,12 @@ export default function Chatbot() {
               value={input}
               onChange={(event) => setInput(event.target.value)}
               placeholder="আপনার প্রশ্ন লিখুন..."
-              className="min-w-0 flex-1 rounded-lg border px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500"
+              className="min-w-0 flex-1 rounded-lg border px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[#157a47]"
             />
             <button
               type="submit"
               disabled={!input.trim() || isLoading}
-              className="rounded-lg bg-blue-600 px-4 py-2 text-sm text-white disabled:opacity-50"
+              className="rounded-lg bg-[#157a47] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#11633a] disabled:cursor-not-allowed disabled:opacity-50"
             >
               {isLoading ? "Sending..." : "Send"}
             </button>
@@ -122,7 +122,7 @@ export default function Chatbot() {
       <button
         type="button"
         onClick={() => setIsOpen((open) => !open)}
-        className="fixed bottom-4 right-4 z-50 rounded-full bg-blue-600 px-5 py-3 font-medium text-white shadow-lg"
+        className="fixed bottom-4 right-4 z-50 rounded-full bg-[#157a47] px-5 py-3 font-medium text-white shadow-lg transition hover:bg-[#11633a]"
       >
         {isOpen ? "Close Chat" : "Chat with us"}
       </button>

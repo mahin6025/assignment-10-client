@@ -159,7 +159,7 @@ export default function WhyChooseShopSphere() {
         <div className="mt-12 flex flex-col items-center justify-between gap-5 rounded-3xl border border-[#F0EAE0] bg-white px-6 py-8 text-center shadow-sm sm:px-10 md:flex-row md:text-left">
           <div className="max-w-2xl">
             <h3 className="text-xl font-black text-[#0b132b] sm:text-2xl">
-              Ready to experience a smarter way to buy and sell?
+              Ready to experience a smarter way to buy ?
             </h3>
             <p className="mt-1.5 text-sm text-slate-600 sm:text-base">
               Join thousands of community members turning unused items into value today.
@@ -177,12 +177,7 @@ export default function WhyChooseShopSphere() {
               </svg>
             </Link>
 
-            <Link
-              href="/register"
-              className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-[#FDFBF7] px-5 py-3 text-sm font-bold text-slate-800 transition hover:border-[#157a47] hover:text-[#157a47]"
-            >
-              Join Free
-            </Link>
+            
           </div>
         </div>
 

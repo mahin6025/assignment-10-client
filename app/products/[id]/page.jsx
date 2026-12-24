@@ -86,13 +86,21 @@ function ProductDetailsContent() {
     };
   }, [id, router]);
 
-  // ✅ Purchase ক্লিক করলে সরাসরি অর্ডার না করে Checkout পেজে নিয়ে যাবে
+  // ✅ Purchase ক্লিক করলে শুধু Buyer-ই Checkout-এ যেতে পারবে
   const handlePurchase = () => {
     if (!product) return;
 
     if (!user) {
       toast.info("Please log in to purchase this item.");
       router.push("/login");
+      return;
+    }
+
+    const userRole = (user.role || "buyer").toLowerCase();
+    if (userRole !== "buyer") {
+      toast.error(
+        "Only buyer accounts can purchase items. Sellers and admins cannot buy."
+      );
       return;
     }
 
@@ -109,7 +117,6 @@ function ProductDetailsContent() {
       return;
     }
 
-    // শুধু approved / active (বা পুরোনো status-বিহীন) প্রোডাক্ট কিনতে পারবে
     if (!["approved", "active"].includes(status)) {
       toast.error("This listing is not available for purchase yet.");
       return;
@@ -149,8 +156,11 @@ function ProductDetailsContent() {
       : 1;
   const isSold = status === "sold" || availableQty <= 0;
 
-  // Purchasable state (approved / active / legacy)
-  const isPurchasable = ["approved", "active"].includes(status) && !isSold;
+  // ✅ Role Check
+  const userRole = (user?.role || "buyer").toLowerCase();
+  const isNotBuyer = Boolean(user) && userRole !== "buyer"; // Seller বা Admin হলে true
+  const isPurchasable =
+    ["approved", "active"].includes(status) && !isSold && !isNotBuyer;
 
   return (
     <main className="w-full bg-slate-50/60 py-8 sm:py-12">
@@ -257,7 +267,7 @@ function ProductDetailsContent() {
                 </div>
               </div>
 
-              {/* Quantity Selector + Total */}
+              {/* Quantity Selector + Total (শুধু Buyer-দের দেখাবে) */}
               {isPurchasable && (
                 <div className="mt-6 flex flex-col gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:flex-row sm:items-center sm:justify-between">
                   <div className="flex items-center gap-3">
@@ -304,7 +314,9 @@ function ProductDetailsContent() {
                 >
                   {isSold ? (
                     "Sold Out"
-                  ) : !isPurchasable ? (
+                  ) : isNotBuyer ? (
+                    "Only Buyers Can Purchase"
+                  ) : !["approved", "active"].includes(status) ? (
                     "Not Available"
                   ) : (
                     <>
@@ -315,6 +327,14 @@ function ProductDetailsContent() {
                     </>
                   )}
                 </button>
+
+                {isNotBuyer && (
+                  <p className="mt-2 text-center text-xs font-semibold text-amber-600">
+                    Only Buyer accounts can purchase items. You are logged in as{" "}
+                    {userRole}.
+                  </p>
+                )}
+
                 {!user && (
                   <p className="mt-2 text-center text-xs text-slate-500">
                     You will be asked to log in to complete your purchase.

@@ -106,7 +106,7 @@ export default function HeroBanner() {
                     d="M3 9l1.5-5h15L21 9M4 9v11h16V9M9 20v-6h6v6"
                   />
                 </svg>
-                <span>Start Selling</span>
+                <span>Owner Dashboard</span>
               </Link>
             </div>
           </div>

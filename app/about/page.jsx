@@ -152,7 +152,7 @@ export default function AboutPage() {
                   href="/dashboard"
                   className="inline-flex items-center gap-2 rounded-xl border-2 border-slate-800 bg-white px-6 py-3.5 text-sm font-bold text-slate-900 transition hover:bg-slate-50 sm:text-base"
                 >
-                  Start Selling
+                  Owner Dashboard
                 </Link>
               </div>
             </div>
