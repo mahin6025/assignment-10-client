@@ -110,12 +110,12 @@ export const auth = betterAuth({
     autoSignIn: false, // Buyer frontend থেকে signIn করবে; Seller লগইন করবে না
   },
 
-  socialProviders: {
-    github: {
-      clientId: process.env.GITHUB_CLIENT_ID,
-      clientSecret: process.env.GITHUB_CLIENT_SECRET,
-    },
-  },
+  // socialProviders: {
+  //   github: {
+  //     clientId: process.env.GITHUB_CLIENT_ID,
+  //     clientSecret: process.env.GITHUB_CLIENT_SECRET,
+  //   },
+  // },
 
   session: {
     cookieCache: {

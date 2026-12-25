@@ -48,7 +48,7 @@ export default function SellerProfilePage() {
     setSaving(true);
     try {
       await sellerApi.updateProfile(form);
-      await refetch?.();
+     await refetch?.({ query: { disableCookieCache: true } });
       toast.success("Seller profile updated successfully!");
     } catch (err) {
       toast.error(err.message || "Failed to update profile");

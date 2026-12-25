@@ -47,7 +47,7 @@ export default function AdminProfilePage() {
         phone: form.phone.trim(),
         address: form.address.trim(),
       });
-      await refetch?.();
+       await refetch?.({ query: { disableCookieCache: true } });
       toast.success("Admin profile updated successfully!");
     } catch (err) {
       toast.error(err.message || "Failed to update profile");
